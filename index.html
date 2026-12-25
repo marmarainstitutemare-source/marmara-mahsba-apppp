@@ -682,6 +682,244 @@
       .login-card { padding: 1.6rem 1.3rem !important; }
     }
 
+    /* =========================================================
+       --- الوضع الليلي (Dark Mode) — كحلي ليلي + تركواز + ذهبي ---
+       ========================================================= */
+    [data-theme="dark"] {
+      --primary: #E8F1FA;
+      --navy-deep: #050C17;
+      --navy-mid: #1F4E78;
+      --accent: #00C8D7;
+      --accent-dark: #00A8B5;
+      --accent-soft: rgba(0, 200, 215, 0.14);
+      --gold: #E2BE4D;
+      --gold-soft: rgba(226, 190, 77, 0.12);
+      --bg: #071222;
+      --surface: #0F1F36;
+      --border: #1E3554;
+      --text-main: #E7F0FA;
+      --text-muted: #93A7BF;
+      --success: #28C78B;
+      --danger: #F25C6E;
+      --warning: #F0B43B;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    [data-theme="dark"] body { background-color: var(--bg); color: var(--text-main); }
+    [data-theme="dark"] .card { background-color: var(--surface) !important; border-color: var(--border) !important; color: var(--text-main); }
+    [data-theme="dark"] .sidebar-box, [data-theme="dark"] .offcanvas { background-color: #0B182B !important; border-color: var(--border) !important; color: var(--text-main); }
+    [data-theme="dark"] .nav-btn { color: #D7E4F2; }
+    [data-theme="dark"] .nav-btn i { color: #54C7D2; }
+    [data-theme="dark"] .nav-btn:hover { background: rgba(0, 200, 215, 0.12); color: #fff; }
+    [data-theme="dark"] .nav-btn.active { background: linear-gradient(135deg, #123154 0%, #008B96 100%) !important; color: #fff !important; }
+    [data-theme="dark"] .nav-group-btn { background: #132640 !important; color: #EAF2FA !important; border-color: var(--border) !important; }
+    [data-theme="dark"] .nav-quick-btn { background: rgba(226, 190, 77, 0.1) !important; color: #F5E6B3 !important; border-color: rgba(226, 190, 77, 0.28) !important; }
+    [data-theme="dark"] .filter-bar, [data-theme="dark"] .bg-light, [data-theme="dark"] .bg-white { background-color: #132640 !important; color: var(--text-main) !important; border-color: var(--border) !important; }
+    [data-theme="dark"] #cashboxKpiContainer > div > div { background: #132640 !important; border-color: var(--border) !important; }
+    [data-theme="dark"] #cashboxKpiContainer > div > div:hover { background: #193152 !important; }
+    [data-theme="dark"] .summary-strip { background: rgba(0, 200, 215, 0.1) !important; border-color: rgba(0, 200, 215, 0.28) !important; color: var(--text-main); }
+    [data-theme="dark"] .table-responsive { background: var(--surface); border-color: var(--border); }
+    [data-theme="dark"] .table { color: var(--text-main); --bs-table-bg: transparent; --bs-table-color: var(--text-main); --bs-table-border-color: #1E3554; }
+    [data-theme="dark"] .table thead th, [data-theme="dark"] .table-light { background-color: #152A47 !important; color: #DCEBFA !important; border-color: var(--border) !important; }
+    [data-theme="dark"] .table-hover > tbody > tr:hover > * { background-color: rgba(0, 200, 215, 0.08) !important; color: #fff !important; }
+    [data-theme="dark"] .form-control, [data-theme="dark"] .form-select { background-color: #0B192C; border-color: #244063; color: #EAF2FA; }
+    [data-theme="dark"] .form-control:focus, [data-theme="dark"] .form-select:focus { background-color: #0F223B; border-color: var(--accent); color: #fff; }
+    [data-theme="dark"] .form-control[readonly] { background-color: #13243B; color: #9BB0C7; }
+    [data-theme="dark"] .form-label { color: #CBE0F5; }
+    [data-theme="dark"] .btn-outline-primary { color: #7CCBF0; border-color: rgba(124, 203, 240, 0.4); background: transparent; }
+    [data-theme="dark"] .btn-outline-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+    [data-theme="dark"] .btn-outline-secondary { color: #C2D2E4; border-color: #365070; background: transparent; }
+    [data-theme="dark"] .btn-outline-success { color: #46D9A0; border-color: rgba(70, 217, 160, 0.4); background: transparent; }
+    [data-theme="dark"] .btn-outline-danger { color: #F57383; border-color: rgba(245, 115, 131, 0.4); background: transparent; }
+    [data-theme="dark"] .modal-content { background-color: var(--surface); color: var(--text-main); border: 1px solid var(--border); }
+    [data-theme="dark"] .modal-footer { background-color: #0B182B; border-color: var(--border); }
+    [data-theme="dark"] .ac-list { background-color: #11243E; border-color: var(--accent); }
+    [data-theme="dark"] .ac-item { border-color: #1D3454; color: #E7F0FA; }
+    [data-theme="dark"] .ac-item:hover { background-color: rgba(0, 200, 215, 0.16); color: #fff; }
+    [data-theme="dark"] .border, [data-theme="dark"] .border-bottom, [data-theme="dark"] .border-top { border-color: var(--border) !important; }
+    [data-theme="dark"] .text-dark { color: #EAF2FA !important; }
+    [data-theme="dark"] .badge.bg-light { background-color: #1A3150 !important; color: #DCEBFA !important; }
+    [data-theme="dark"] .badge.bg-success { background-color: rgba(40, 199, 139, 0.18) !important; color: #5BE3AE !important; }
+    [data-theme="dark"] .badge.bg-danger { background-color: rgba(242, 92, 110, 0.18) !important; color: #FF8594 !important; }
+    [data-theme="dark"] .badge.bg-warning { background-color: rgba(240, 180, 59, 0.2) !important; color: #FFD166 !important; }
+    [data-theme="dark"] .badge.bg-secondary { background-color: #1C3352 !important; color: #BFD2E6 !important; }
+    [data-theme="dark"] .badge.bg-primary { background-color: rgba(0, 200, 215, 0.18) !important; color: #67E5F0 !important; }
+    [data-theme="dark"] .badge.bg-info { background-color: rgba(0, 200, 215, 0.22) !important; color: #7EEEF7 !important; }
+    [data-theme="dark"] .login-card { background: #0F1F36; color: #EAF2FA; border-color: #1E3554 !important; }
+    [data-theme="dark"] .login-logo-ring { background: #162B47; border-color: rgba(0, 200, 215, 0.35); }
+    [data-theme="dark"] .loader-box { background: #10233C; color: #EAF2FA; }
+    [data-theme="dark"] #expCycleCard { background: #102A3A !important; }
+    [data-theme="dark"] #dashObligationsBody > div > div { background: #13253E !important; }
+    [data-theme="dark"] .alert-light { background: #132640 !important; color: #DCEBFA !important; border-color: var(--border) !important; }
+    [data-theme="dark"] .alert-info { background: rgba(0, 200, 215, 0.14) !important; color: #A2F0F7 !important; border-color: rgba(0, 200, 215, 0.3) !important; }
+    [data-theme="dark"] .alert-warning { background: rgba(226, 190, 77, 0.14) !important; color: #F7DC88 !important; border-color: rgba(226, 190, 77, 0.32) !important; }
+    [data-theme="dark"] .alert-success { background: rgba(40, 199, 139, 0.15) !important; color: #7CEAC0 !important; border-color: rgba(40, 199, 139, 0.32) !important; }
+    [data-theme="dark"] .alert-danger { background: rgba(242, 92, 110, 0.15) !important; color: #FF94A1 !important; border-color: rgba(242, 92, 110, 0.32) !important; }
+    [data-theme="dark"] .student-link { color: #5FE2EE; }
+
+    /* أزرار الشريط العلوي (بحث عالمي + تبديل الوضع الليلي) */
+    .nav-icon-btn {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .nav-icon-btn:hover {
+      background: rgba(0, 168, 181, 0.28);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .nav-icon-btn kbd {
+      background: rgba(0,0,0,0.28);
+      color: #E2E8F0;
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    /* إشعارات Toast العصرية العائمة */
+    #toastContainer {
+      position: fixed;
+      top: 72px;
+      left: 18px;
+      z-index: 1090;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100vw - 36px);
+      pointer-events: none;
+    }
+    .marmara-toast {
+      pointer-events: auto;
+      background: var(--surface);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-right: 4.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      animation: toastSlideIn 0.24s cubic-bezier(.22,1,.36,1);
+    }
+    .marmara-toast.toast-success { border-right-color: var(--success); }
+    .marmara-toast.toast-danger { border-right-color: var(--danger); }
+    .marmara-toast .t-ico { font-size: 1.15rem; margin-top: 1px; }
+    .marmara-toast.toast-success .t-ico { color: var(--success); }
+    .marmara-toast.toast-danger .t-ico { color: var(--danger); }
+    .marmara-toast .t-close {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 1rem; line-height: 1; padding: 0 2px; cursor: pointer; margin-right: auto;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* شريط التنقل السفلي للجوال (Mobile Bottom Nav Bar) */
+    #mobileBottomNav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -6px 22px rgba(15, 34, 61, 0.08);
+      z-index: 1040;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 6px;
+    }
+    [data-theme="dark"] #mobileBottomNav {
+      background: rgba(11, 24, 43, 0.94);
+      border-top-color: var(--border);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+    }
+    .mbn-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 2px;
+      transition: color 0.16s ease;
+    }
+    .mbn-btn i { font-size: 1.15rem; }
+    .mbn-btn.active { color: var(--accent-dark); }
+    [data-theme="dark"] .mbn-btn.active { color: var(--accent); }
+    .mbn-fab {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0F223D 0%, #00A8B5 100%);
+      color: #fff;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(0, 168, 181, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      margin-top: -18px;
+      flex: 0 0 48px;
+    }
+    .mbn-fab:active { transform: scale(0.94); }
+
+    /* مؤشر التقدم المالي */
+    .marmara-progress {
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(15, 34, 61, 0.1);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    [data-theme="dark"] .marmara-progress { background: rgba(255, 255, 255, 0.1); }
+    .marmara-progress > div {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+      transition: width 0.4s ease;
+    }
+
+    /* بحث الأوامر العالمي */
+    .gsearch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+    .gsearch-item:hover { background: var(--accent-soft); }
+    .gsearch-item:last-child { border-bottom: none; }
+
+    /* ضبط مساحة الشريط السفلي على الجوال */
+    @media (max-width: 991.98px) {
+      #appScreen main.flex-grow-1 { padding-bottom: 84px !important; }
+      #floatingVoiceWrapper { bottom: 76px !important; left: 14px !important; }
+      #floatingVoiceWrapper > button { width: 52px !important; height: 52px !important; font-size: 20px !important; }
+    }
+
     .print-header { display: none; }
     @media print {
       .no-print { display: none !important; }
@@ -704,6 +942,8 @@
     <span class="small fw-bold" style="color: var(--primary);">جاري معالجة البيانات...</span>
   </div>
 </div>
+
+<div id="toastContainer" class="no-print"></div>
 
 <div id="loginScreen" class="d-flex align-items-center justify-content-center min-vh-100">
   <div class="card login-card">
@@ -753,9 +993,17 @@
       <span class="navbar-brand fw-bold m-0">مؤسسة مرمرة التعليمية</span>
     </div>
     <div class="d-flex align-items-center gap-2">
+      <button type="button" id="globalSearchNavBtn" class="nav-icon-btn" title="بحث سريع شامل (Ctrl+K)" onclick="openGlobalSearchModal()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span class="d-none d-md-inline small">بحث سريع</span>
+        <kbd class="d-none d-lg-inline">Ctrl+K</kbd>
+      </button>
+      <button type="button" id="themeToggleBtn" class="nav-icon-btn" title="تبديل الوضع الليلي / النهاري" onclick="toggleThemeMode()">
+        <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+      </button>
       <span id="syncIndicator" class="badge bg-info text-dark d-none" style="font-size:0.74rem;"><i class="fa-solid fa-rotate fa-spin"></i> تحديث...</span>
       <span id="userDisplay" class="user-pill d-none d-sm-inline-flex"></span>
-      <button type="button" onclick="logout()" class="btn btn-sm btn-outline-light" style="border-radius:10px; border-color:rgba(255,255,255,0.3);"><i class="fa-solid fa-right-from-bracket me-1"></i> خروج</button>
+      <button type="button" onclick="logout()" class="btn btn-sm btn-outline-light" style="border-radius:10px; border-color:rgba(255,255,255,0.3);"><i class="fa-solid fa-right-from-bracket me-1"></i> <span class="d-none d-sm-inline">خروج</span></button>
     </div>
   </nav>
 
@@ -1161,6 +1409,7 @@
               </div>
               <div id="edSummary" class="summary-strip"></div>
               <div class="table-responsive"><table id="edTable" class="table table-sm table-hover align-middle"><thead class="table-light"><tr><th>الاسم (اضغط لكشف الحساب)</th><th>الصف</th><th>القسط / الخصم</th><th>المواصلات</th><th>الحالة</th><th class="no-print">إجراء</th></tr></thead><tbody id="edTableBody"></tbody></table></div>
+              <div id="edTablePager" class="d-flex justify-content-between align-items-center mt-2 no-print"></div>
             </div>
           </div>
         </div>
@@ -1194,6 +1443,7 @@
         <div class="card p-3">
           <div id="unpaidSummary" class="summary-strip"></div>
           <div class="table-responsive"><table id="unpaidTable" class="table table-sm table-hover align-middle"><thead class="table-light"><tr><th>الاسم</th><th>الصف</th><th>النظام</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th>عمر التأخير</th><th class="no-print">واتساب</th></tr></thead><tbody id="unpaidTableBody"></tbody></table></div>
+          <div id="unpaidTablePager" class="d-flex justify-content-between align-items-center mt-2 no-print"></div>
         </div>
       </div>
 
@@ -1462,6 +1712,7 @@
                   <tbody id="expTableBody"></tbody>
                 </table>
               </div>
+              <div id="expTablePager" class="d-flex justify-content-between align-items-center mt-2 no-print"></div>
             </div>
           </div>
         </div>
@@ -2451,6 +2702,41 @@
   </div>
 </div>
 
+
+<!-- شريط التنقل السفلي للجوال -->
+<nav id="mobileBottomNav" class="d-none d-lg-none no-print" aria-label="تنقل سريع"></nav>
+
+<!-- نافذة الإجراءات السريعة للجوال (+ سريع) -->
+<div class="modal fade" id="quickActionsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header bg-marmara text-white py-2">
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-bolt me-1" style="color:var(--gold);"></i> إجراء سريع</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body d-grid gap-2" id="quickActionsBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة البحث العالمي السريع (Ctrl+K) -->
+<div class="modal fade" id="globalSearchModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-marmara text-white py-2">
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-magnifying-glass me-1" style="color:var(--gold);"></i> البحث الشامل الفوري (طلاب، معلمون، موظفون، إيصالات وسندات)</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="search" id="globalSearchInput" class="form-control form-control-lg mb-3" placeholder="اكتب اسم طالب، معلم، موظف، أو رقم إيصال REC- / PAY- ..." autocomplete="off" oninput="runGlobalSearch()">
+        <div id="globalSearchResults" class="border rounded" style="max-height: 55vh; overflow-y: auto;">
+          <div class="text-center text-muted py-4 small"><i class="fa-solid fa-sparkles mb-2 d-block fs-4" style="color:var(--accent);"></i>ابدأ بكتابة حرفين على الأقل للبحث الفوري في جميع أقسام المؤسسة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxZLulUPNIywQ_SIPR5a67IWvZ-AdkMVnPKKMed11WcAo3Tx-wDxhdxTUnjOrXpn8cxPQ/exec';
@@ -2770,6 +3056,7 @@
 
   function applyLoadedAppData(data) {
     APP_DATA = normalizeAppData(data);
+    invalidatePayIndex();
     saveLocalCache();
     syncTodayDates(false);
     if (byId('logFullSearchBtn')) byId('logFullSearchBtn').classList.toggle('d-none', !(CURRENT_USER && CURRENT_USER.role === 'مدير'));
@@ -2888,6 +3175,7 @@
     TOKEN = ''; CURRENT_USER = null; APP_DATA = null;
     byId('appScreen').classList.add('d-none');
     if (byId('floatingVoiceWrapper')) byId('floatingVoiceWrapper').style.display = 'none';
+    if (byId('mobileBottomNav')) byId('mobileBottomNav').classList.add('d-none');
     byId('loginScreen').classList.remove('d-none');
     byId('loginPass').value = '';
     if (t) google.script.run.logoutUser(t);
@@ -3027,6 +3315,8 @@
     byId('userDisplay').textContent = (CURRENT_USER.fullName || '') + ' (' + (CURRENT_USER.role || '') + ')';
     byId('desktopSidebar').innerHTML = renderSidebarHtml('desk');
     byId('mobileSidebarBody').innerHTML = renderSidebarHtml('mob');
+    renderMobileBottomNav();
+    if (byId('globalSearchNavBtn')) byId('globalSearchNavBtn').classList.toggle('d-none', driverOnly);
     document.querySelectorAll('.tab-section').forEach(s => s.classList.add('d-none'));
     if (driverOnly) {
       ACTIVE_TAB = 'fuel';
@@ -3062,6 +3352,7 @@
 
   function rerenderActiveViews() {
     if (!APP_DATA) return;
+    invalidatePayIndex();
     saveLocalCache();
     const logSecEl = byId('logFSection');
     if (logSecEl) {
@@ -3084,6 +3375,7 @@
     if (btn) btn.classList.add('active');
     const offEl = byId('mobileSidebar');
     if (offEl && bootstrap.Offcanvas.getInstance(offEl)) bootstrap.Offcanvas.getInstance(offEl).hide();
+    updateMobileBottomNavActive(name);
     renderTabIfNeeded(name, false);
   }
 
@@ -3114,12 +3406,31 @@
   function getEduList(sec = EDU_SEC) { return sec === 'kg' ? (APP_DATA.kgStudents || []) : (APP_DATA.stStudents || []); }
   function getEduPays(sec = EDU_SEC) { return sec === 'kg' ? (APP_DATA.kgPayments || []) : (APP_DATA.stPayments || []); }
 
+  let PAY_INDEX_CACHE = { kg: null, st: null };
+  function invalidatePayIndex() { PAY_INDEX_CACHE = { kg: null, st: null }; }
+  function getStudentPaysFast(studentName, sec = EDU_SEC) {
+    const key = sec === 'kg' ? 'kg' : 'st';
+    if (!PAY_INDEX_CACHE[key]) {
+      const map = new Map();
+      getEduPays(key).forEach(p => {
+        if (p.voided) return;
+        const k = normGrade(p.student);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(p);
+      });
+      PAY_INDEX_CACHE[key] = map;
+    }
+    return PAY_INDEX_CACHE[key].get(normGrade(studentName)) || [];
+  }
+
+  function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
   function calcStudentBalance(st, period, sec = EDU_SEC) {
-    const pays = getEduPays(sec).filter(p => p.student === st.name);
-    const rawTuition = Number(st.tuitionAmount) || 0;
-    const discount = Number(st.discountAmount) || 0;
-    const tuitionDue = Math.max(0, rawTuition - discount);
-    const transDue = st.transport === 'يوجد مواصلات' ? (Number(st.transportAmount) || 0) : 0;
+    const pays = getStudentPaysFast(st.name, sec);
+    const rawTuition = r2(st.tuitionAmount);
+    const discount = r2(st.discountAmount);
+    const tuitionDue = r2(Math.max(0, rawTuition - discount));
+    const transDue = st.transport === 'يوجد مواصلات' ? r2(st.transportAmount) : 0;
     let tuitionPaid = 0, transPaid = 0, combinedPaid = 0;
 
     pays.forEach(p => {
@@ -3134,17 +3445,22 @@
       }
     });
 
-    let remTuition = Math.max(0, tuitionDue - tuitionPaid);
-    let remTrans = Math.max(0, transDue - transPaid);
+    let remTuition = Math.max(0, r2(tuitionDue - tuitionPaid));
+    let remTrans = Math.max(0, r2(transDue - transPaid));
     if (combinedPaid > 0) {
       const toTuition = Math.min(remTuition, combinedPaid);
-      remTuition -= toTuition; tuitionPaid += toTuition; combinedPaid -= toTuition;
+      remTuition = r2(remTuition - toTuition); tuitionPaid = r2(tuitionPaid + toTuition); combinedPaid = r2(combinedPaid - toTuition);
       if (combinedPaid > 0 && transDue > 0) {
         const toTrans = Math.min(remTrans, combinedPaid);
-        remTrans -= toTrans; transPaid += toTrans;
+        remTrans = r2(remTrans - toTrans); transPaid = r2(transPaid + toTrans);
       }
     }
-    return { rawTuition, discount, tuitionDue, tuitionPaid, remTuition, transDue, transPaid, remTrans, totalRem: remTuition + remTrans };
+    return {
+      rawTuition, discount, tuitionDue,
+      tuitionPaid: r2(tuitionPaid), remTuition: r2(remTuition),
+      transDue, transPaid: r2(transPaid), remTrans: r2(remTrans),
+      totalRem: r2(remTuition + remTrans)
+    };
   }
 
   function openStudentStatement(row, sec = EDU_SEC) {
@@ -3277,7 +3593,10 @@
     byId('edFTrans').value = 'all'; byId('edFStatus').value = 'all'; renderEduTable();
   }
 
-  function renderEduTable() {
+  let EDU_PAGE = 1;
+  const EDU_PER_PAGE = 50;
+  function renderEduTable(keepPage = false) {
+    if (!keepPage) EDU_PAGE = 1;
     const isAdmin = CURRENT_USER && CURRENT_USER.role === 'مدير';
     const q = byId('edTableSearch').value.trim().toLowerCase();
     const fg = byId('edFGrade').value, ft = byId('edFTType').value, ftr = byId('edFTrans').value, fs = byId('edFStatus').value;
@@ -3292,13 +3611,17 @@
     const sumDisc = list.reduce((a, s) => a + (Number(s.discountAmount) || 0), 0);
     const sumTrans = list.reduce((a, s) => a + (s.transport === 'يوجد مواصلات' ? (Number(s.transportAmount) || 0) : 0), 0);
 
+    const totalPages = Math.max(1, Math.ceil(list.length / EDU_PER_PAGE));
+    if (EDU_PAGE > totalPages) EDU_PAGE = totalPages;
+    const pageItems = list.slice((EDU_PAGE - 1) * EDU_PER_PAGE, EDU_PAGE * EDU_PER_PAGE);
+
     byId('edSummary').innerHTML = `
       <span>العدد: <strong>${list.length}</strong></span>
       <span>صافي الأقساط: <strong class="text-primary">${sumTuition.toLocaleString()}</strong></span>
       <span>إجمالي الخصومات: <strong class="text-warning">${sumDisc.toLocaleString()}</strong></span>
       <span>إجمالي المواصلات: <strong class="text-success">${sumTrans.toLocaleString()}</strong></span>`;
 
-    byId('edTableBody').innerHTML = list.map(s => {
+    byId('edTableBody').innerHTML = pageItems.map(s => {
       const actHtml = isAdmin
         ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editEdu(${s.row})">تعديل</button><button type="button" class="btn btn-sm btn-outline-warning me-1" title="تسوية انسحاب" onclick="openWithdrawalModal(${s.row})">انسحاب</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="delEdu(${s.row}, '${escAttr(s.name)}')">حذف</button>`
         : '<span class="text-muted small">للمدير فقط</span>';
@@ -3311,7 +3634,15 @@
         <td><span class="badge ${s.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${s.status}</span></td>
         <td class="text-nowrap no-print">${actHtml}</td>
       </tr>`;
-    }).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد بيانات مطابقة للفلتر</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="text-center text-muted py-4">لا توجد بيانات مطابقة للفلتر</td></tr>';
+
+    if (byId('edTablePager')) {
+      byId('edTablePager').innerHTML = totalPages > 1
+        ? `<button type="button" class="btn btn-sm btn-outline-primary" ${EDU_PAGE <= 1 ? 'disabled' : ''} onclick="EDU_PAGE--;renderEduTable(true)">السابق</button>
+           <span class="small text-muted">صفحة ${EDU_PAGE} من ${totalPages} (${list.length} طالب)</span>
+           <button type="button" class="btn btn-sm btn-outline-primary" ${EDU_PAGE >= totalPages ? 'disabled' : ''} onclick="EDU_PAGE++;renderEduTable(true)">التالي</button>`
+        : '';
+    }
   }
 
   function editEdu(row) {
@@ -3403,7 +3734,10 @@
   let UNPAID_AGING_BUCKET = 'all';
   function setUnpaidAgingBucket(b) { UNPAID_AGING_BUCKET = (UNPAID_AGING_BUCKET === b) ? 'all' : b; renderUnpaid(); }
 
-  function renderUnpaid() {
+  let UNPAID_PAGE = 1;
+  const UNPAID_PER_PAGE = 50;
+  function renderUnpaid(keepPage = false) {
+    if (!keepPage) UNPAID_PAGE = 1;
     const filterType = byId('unpaidType').value, period = byId('unpaidMonth').value;
     const fg = byId('unpaidFGrade').value, q = byId('unpaidFSearch').value.trim().toLowerCase();
     const minRem = Number(byId('unpaidFMin').value) || 0, sortDir = byId('unpaidSort').value;
@@ -3452,7 +3786,11 @@
       <span>إجمالي المدفوع: <strong class="text-success">${sumPaid.toLocaleString()}</strong></span>
       <span>إجمالي المتبقي: <strong class="text-danger">${sumRem.toLocaleString()}</strong></span>`;
 
-    byId('unpaidTableBody').innerHTML = rows.map(({ s, bal, daysLate, bucket, hasPaidEver }) => {
+    const totalPagesU = Math.max(1, Math.ceil(rows.length / UNPAID_PER_PAGE));
+    if (UNPAID_PAGE > totalPagesU) UNPAID_PAGE = totalPagesU;
+    const pageRowsU = rows.slice((UNPAID_PAGE - 1) * UNPAID_PER_PAGE, UNPAID_PAGE * UNPAID_PER_PAGE);
+
+    byId('unpaidTableBody').innerHTML = pageRowsU.map(({ s, bal, daysLate, bucket, hasPaidEver }) => {
       const msg = buildUnpaidWaMessage(s, bal.totalRem, period);
       const cleanPhone = String(s.whatsapp || '').replace(/[^0-9]/g, '').replace(/^00/, '');
       const waBtn = cleanPhone
@@ -3462,7 +3800,15 @@
         ? '<span class="badge bg-danger">لم يدفع بعد</span>'
         : `<span class="badge ${bucket === '60+' ? 'bg-danger' : (bucket === '31-60' ? 'bg-warning text-dark' : 'bg-info text-dark')}">${daysLate} يوم</span>`;
       return `<tr><td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${s.name}</span></td><td>${s.grade}</td><td>${s.tuitionType}</td><td>${(bal.tuitionDue + bal.transDue).toLocaleString()}</td><td>${(bal.tuitionPaid + bal.transPaid).toLocaleString()}</td><td class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</td><td>${ageBadge}</td><td class="no-print">${waBtn}</td></tr>`;
-    }).join('') || '<tr><td colspan="8" class="text-center text-success">لا يوجد متخلفون عن الدفع حسب الفلتر المحدد</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="text-center text-success py-4">لا يوجد متخلفون عن الدفع حسب الفلتر المحدد</td></tr>';
+
+    if (byId('unpaidTablePager')) {
+      byId('unpaidTablePager').innerHTML = totalPagesU > 1
+        ? `<button type="button" class="btn btn-sm btn-outline-primary" ${UNPAID_PAGE <= 1 ? 'disabled' : ''} onclick="UNPAID_PAGE--;renderUnpaid(true)">السابق</button>
+           <span class="small text-muted">صفحة ${UNPAID_PAGE} من ${totalPagesU} (${rows.length} متأخر)</span>
+           <button type="button" class="btn btn-sm btn-outline-primary" ${UNPAID_PAGE >= totalPagesU ? 'disabled' : ''} onclick="UNPAID_PAGE++;renderUnpaid(true)">التالي</button>`
+        : '';
+    }
   }
 
   function openTransportMonthly(btn) {
@@ -3889,6 +4235,12 @@
                   <span>إجمالي المتبقي بذمة أولياء الأمور:</span>
                   <span style="color:var(--primary);">${(Number(rec.studentsRemaining || 0) + Number(rec.kgRemaining || 0)).toLocaleString()} $</span>
                 </div>
+                ${(() => {
+                  const expT = (Number(rec.studentsExpected || 0) + Number(rec.kgExpected || 0));
+                  const colT = (Number(rec.studentsCollected || 0) + Number(rec.kgCollected || 0));
+                  const pct = expT > 0 ? Math.min(100, Math.round((colT / expT) * 100)) : 0;
+                  return `<div class="mt-2"><div class="d-flex justify-content-between text-muted" style="font-size:0.75rem;"><span>نسبة التحصيل الإجمالية</span><strong class="text-success">${pct}%</strong></div><div class="marmara-progress"><div style="width:${pct}%;"></div></div></div>`;
+                })()}
               </div>
             </div>`;
           const hBox = byId('dashHealthAlertsBox');
@@ -4025,7 +4377,7 @@
         recCol.classList.toggle('d-none', !showRecent);
         recCol.className = (!canTeacherFin ? 'col-12' : 'col-lg-6') + (showRecent ? '' : ' d-none');
         if (showRecent && byId('dashRecentBody')) {
-          byId('dashRecentBody').innerHTML = visibleTx.map(r => `<tr><td><span class="badge bg-secondary">${r.sheetName}</span></td><td>${r.date}</td><td class="fw-bold">${r.teacher}</td><td class="small">${r.summary}</td><td class="no-print">${buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">لا توجد حركات</td></tr>';
+          byId('dashRecentBody').innerHTML = visibleTx.map(r => `<tr class="${r.voided ? 'table-secondary text-muted text-decoration-line-through' : ''}"><td><span class="badge ${r.voided ? 'bg-dark' : 'bg-secondary'}">${r.sheetName}</span></td><td>${r.date}</td><td class="fw-bold">${r.teacher}</td><td class="small">${r.summary}</td><td class="no-print">${r.voided ? '<span class="badge bg-secondary">ملغى</span>' : buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">لا توجد حركات</td></tr>';
         }
       }
 
@@ -4406,7 +4758,12 @@
       showLoader(false); showAlert(res.message, !res.success);
       if (res.success) {
         if (res.deleted) {
-          APP_DATA.transactions = (APP_DATA.transactions || []).filter(t => !(t.sheetName === sheetName && t.row === row));
+          if (res.voided) {
+            const tx = (APP_DATA.transactions || []).find(t => t.sheetName === sheetName && t.row === row);
+            if (tx) { tx.voided = true; tx.txKind = 'ملغى'; tx.amount = 0; if (!String(tx.summary || '').startsWith('[ملغى]')) tx.summary = '[ملغى] ' + tx.summary; }
+          } else {
+            APP_DATA.transactions = (APP_DATA.transactions || []).filter(t => !(t.sheetName === sheetName && t.row === row));
+          }
           if (sheetName === 'قبض الروضة') APP_DATA.kgPayments = (APP_DATA.kgPayments || []).filter(p => p.row !== row);
           if (sheetName === 'قبض الطلاب') APP_DATA.stPayments = (APP_DATA.stPayments || []).filter(p => p.row !== row);
           if (sheetName === 'سندات الصرف') APP_DATA.expenses = (APP_DATA.expenses || []).filter(e => e.row !== row);
@@ -4504,9 +4861,19 @@
   function toggleRepPeriod() { document.querySelectorAll('.rep-period').forEach(el => el.style.display = byId('repMode').value === 'monthly' ? '' : 'none'); }
 
   function showAlert(msg, isErr = false) {
+    const text = String(msg || '');
+    const tc = byId('toastContainer');
+    if (tc) {
+      const div = document.createElement('div');
+      div.className = 'marmara-toast ' + (isErr ? 'toast-danger' : 'toast-success');
+      div.innerHTML = `<i class="t-ico fa-solid ${isErr ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><div style="flex:1; white-space:pre-line;">${text.replace(/</g, '&lt;')}</div><button type="button" class="t-close" onclick="this.parentElement.remove()">✕</button>`;
+      tc.appendChild(div);
+      setTimeout(() => { if (div && div.parentElement) div.remove(); }, isErr ? 7500 : 4800);
+      return;
+    }
     const el = byId('alertBox'); if (!el) return;
     el.className = 'alert ' + (isErr ? 'alert-danger' : 'alert-success') + ' no-print';
-    el.textContent = String(msg || ''); el.classList.remove('d-none');
+    el.textContent = text; el.classList.remove('d-none');
     clearTimeout(window.__marmaraAlertTimer);
     window.__marmaraAlertTimer = setTimeout(() => el.classList.add('d-none'), 7000);
   }
@@ -4740,8 +5107,11 @@
 
   function clearExpFilter() { byId('expFDept').value = 'all'; byId('expFFrom').value = ''; byId('expFTo').value = ''; byId('expFSearch').value = ''; renderExpenses(); }
 
-  function renderExpenses() {
+  let EXP_PAGE = 1;
+  const EXP_PER_PAGE = 50;
+  function renderExpenses(keepPage = false) {
     if (!APP_DATA || !byId('expTableBody')) return;
+    if (!keepPage) EXP_PAGE = 1;
     const fd = byId('expFDept').value, ff = byId('expFFrom').value, ft = byId('expFTo').value, q = byId('expFSearch').value.trim().toLowerCase();
     const teacherTypeMap = {}; (APP_DATA.teachers || []).forEach(t => { teacherTypeMap[t.name] = t.type === 'راتب ثابت' ? 'معلمو العقود' : 'معلمو الساعات'; });
     const generalExps = (APP_DATA.expenses || []).map(e => ({ ...e, sheetName: 'سندات الصرف', isPayment: false }));
@@ -4756,7 +5126,19 @@
     ).sort((a, b) => String(b.isoDate || '').localeCompare(String(a.isoDate || '')) || (b.row - a.row));
     const sum = combined.reduce((a, e) => a + (Number(e.amount) || 0), 0);
     byId('expSummary').innerHTML = `<span>العدد: <strong>${combined.length}</strong></span><span>إجمالي المصروفات المفلترة: <strong class="text-danger">${sum.toLocaleString()} $</strong></span>`;
-    byId('expTableBody').innerHTML = combined.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${e.voucherNo}</span>${e.invoiceUrl ? ` <a href="${e.invoiceUrl}" target="_blank" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة">📎</a>` : ''}</td><td>${e.date}</td><td>${e.dept}</td><td class="fw-bold">${e.name}</td><td>${e.category}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${e.method}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد سندات صرف</td></tr>';
+    const totalPagesE = Math.max(1, Math.ceil(combined.length / EXP_PER_PAGE));
+    if (EXP_PAGE > totalPagesE) EXP_PAGE = totalPagesE;
+    const pageItemsE = combined.slice((EXP_PAGE - 1) * EXP_PER_PAGE, EXP_PAGE * EXP_PER_PAGE);
+
+    byId('expTableBody').innerHTML = pageItemsE.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${e.voucherNo}</span>${e.invoiceUrl ? ` <a href="${e.invoiceUrl}" target="_blank" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة">📎</a>` : ''}</td><td>${e.date}</td><td>${e.dept}</td><td class="fw-bold">${e.name}</td><td>${e.category}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${e.method}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-4">لا توجد سندات صرف</td></tr>';
+
+    if (byId('expTablePager')) {
+      byId('expTablePager').innerHTML = totalPagesE > 1
+        ? `<button type="button" class="btn btn-sm btn-outline-primary" ${EXP_PAGE <= 1 ? 'disabled' : ''} onclick="EXP_PAGE--;renderExpenses(true)">السابق</button>
+           <span class="small text-muted">صفحة ${EXP_PAGE} من ${totalPagesE} (${combined.length} سند)</span>
+           <button type="button" class="btn btn-sm btn-outline-primary" ${EXP_PAGE >= totalPagesE ? 'disabled' : ''} onclick="EXP_PAGE++;renderExpenses(true)">التالي</button>`
+        : '';
+    }
   }
 
   function openEditExpenseModal(row) {
@@ -5392,7 +5774,12 @@
     const stPaysM = (APP_DATA.stPayments || []).filter(p => String(p.isoDate || '').slice(0, 7) === month);
     const trPaysM = (APP_DATA.transportPays || []).filter(p => p.status === 'مدفوع' && String(p.isoDate || '').slice(0, 7) === month);
     const expsM = (APP_DATA.expenses || []).filter(e => String(e.isoDate || '').slice(0, 7) === month);
-    const tPaysM = (APP_DATA.teacherPayments || []).filter(t => String(t.isoDate || '').slice(0, 7) === month);
+    const expVoucherSetM = new Set(arrOf(APP_DATA.expenses).map(e => String(e.voucherNo || '').trim().toUpperCase()).filter(Boolean));
+    const tPaysM = (APP_DATA.teacherPayments || []).filter(t => {
+      if (String(t.isoDate || '').slice(0, 7) !== month) return false;
+      const m = String(t.notes || '').match(/PV-\d+/i);
+      return !(m && expVoucherSetM.has(m[0].toUpperCase()));
+    });
 
     // تفصيل الإيرادات حسب مركز التكلفة
     const kgTransRev = kgPaysM.filter(p => p.payType === 'مواصلات').reduce((s, p) => s + (Number(p.amount) || 0), 0);
@@ -6415,6 +6802,190 @@
       showAlert(res.message, !res.success);
       if (res && res.success) refreshData();
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).closeAcademicYear(TOKEN, { yearLabel: yr, promoteStudents: promote });
+  }
+
+
+  // =========================================================
+  // --- الوضع الليلي (Dark Mode) + البحث العالمي (Ctrl+K) + شريط الجوال السفلي ---
+  // =========================================================
+  function applyThemeMode(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    safeStorage.set('marmara_theme', isDark ? 'dark' : 'light');
+    const icon = byId('themeToggleIcon');
+    if (icon) icon.className = isDark ? 'fa-solid fa-sun text-warning' : 'fa-solid fa-moon';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isDark ? '#071222' : '#0F223D');
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.color = isDark ? '#C8D8EA' : '#334155';
+      Chart.defaults.borderColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,34,61,0.08)';
+    }
+    if (APP_DATA && ACTIVE_TAB === 'dashboard') {
+      try { renderDashboard(); } catch (e) {}
+    }
+  }
+
+  function toggleThemeMode() {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    applyThemeMode(cur === 'dark' ? 'light' : 'dark');
+  }
+
+  // تطبيق الوضع المحفوظ فور تحميل الصفحة
+  (function initSavedTheme() {
+    const saved = safeStorage.get('marmara_theme', 'light');
+    if (saved === 'dark') applyThemeMode('dark');
+  })();
+
+  // اختصار لوحة المفاتيح Ctrl+K للبحث السريع
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {
+      if (APP_DATA && !isRestrictedDriverUser()) {
+        e.preventDefault();
+        openGlobalSearchModal();
+      }
+    }
+  });
+
+  function renderMobileBottomNav() {
+    const nav = byId('mobileBottomNav');
+    if (!nav || !CURRENT_USER) return;
+    if (isRestrictedDriverUser()) { nav.classList.add('d-none'); return; }
+    const canSt = userHasPerm('students'), canKg = userHasPerm('kindergarten');
+    const canExp = userHasPerm('expenses'), canFuel = userHasPerm('fuel');
+    const paySec = canSt ? 'st' : (canKg ? 'kg' : '');
+
+    let html = `<button type="button" class="mbn-btn active" data-mbn="dashboard" onclick="openView('dashboard')"><i class="fa-solid fa-house"></i><span>الرئيسية</span></button>`;
+    if (paySec) {
+      html += `<button type="button" class="mbn-btn" data-mbn="edu-pay" onclick="openEdu('pay','${paySec}')"><i class="fa-solid fa-hand-holding-dollar"></i><span>قبض</span></button>`;
+    } else if (canFuel) {
+      html += `<button type="button" class="mbn-btn" data-mbn="fuel" onclick="openView('fuel')"><i class="fa-solid fa-gas-pump"></i><span>مازوت</span></button>`;
+    }
+    html += `<button type="button" class="mbn-fab" title="إجراء سريع" onclick="openQuickActionsModal()"><i class="fa-solid fa-plus"></i></button>`;
+    if (canExp) {
+      html += `<button type="button" class="mbn-btn" data-mbn="expenses" onclick="openView('expenses')"><i class="fa-solid fa-file-invoice-dollar"></i><span>صرف</span></button>`;
+    } else if (userHasPerm('logs') || true) {
+      html += `<button type="button" class="mbn-btn" data-mbn="logs" onclick="openView('logs')"><i class="fa-solid fa-list-check"></i><span>الحركات</span></button>`;
+    }
+    html += `<button type="button" class="mbn-btn" data-mbn="unified-reports" onclick="openUnifiedReports()"><i class="fa-solid fa-file-invoice"></i><span>التقارير</span></button>`;
+
+    nav.innerHTML = html;
+    nav.classList.remove('d-none');
+    updateMobileBottomNavActive(ACTIVE_TAB);
+  }
+
+  function updateMobileBottomNavActive(tabName) {
+    document.querySelectorAll('#mobileBottomNav .mbn-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mbn === tabName);
+    });
+  }
+
+  function openQuickActionsModal() {
+    const body = byId('quickActionsBody');
+    if (!body || !CURRENT_USER) return;
+    const btns = [];
+    if (userHasPerm('students')) btns.push(`<button type="button" class="btn btn-marmara text-start" data-bs-dismiss="modal" onclick="openEdu('pay','st')"><i class="fa-solid fa-hand-holding-dollar me-2" style="color:var(--gold);"></i> قبض طالب (مدرسة)</button>`);
+    if (userHasPerm('kindergarten')) btns.push(`<button type="button" class="btn btn-outline-primary text-start" data-bs-dismiss="modal" onclick="openEdu('pay','kg')"><i class="fa-solid fa-child-reaching me-2"></i> قبض طفل (روضة)</button>`);
+    if (userHasPerm('expenses')) btns.push(`<button type="button" class="btn btn-outline-danger text-start" data-bs-dismiss="modal" onclick="openView('expenses')"><i class="fa-solid fa-file-invoice-dollar me-2"></i> تسجيل سند صرف</button>`);
+    if (userHasPerm('fuel') || userHasPerm('expenses')) btns.push(`<button type="button" class="btn btn-outline-success text-start" data-bs-dismiss="modal" onclick="openView('fuel')"><i class="fa-solid fa-gas-pump me-2"></i> تسجيل تعبئة مازوت</button>`);
+    if (userHasPerm('sessions')) btns.push(`<button type="button" class="btn btn-outline-secondary text-start" data-bs-dismiss="modal" onclick="openView('sessions')"><i class="fa-solid fa-pen-to-square me-2"></i> تسجيل حصص معلم</button>`);
+    btns.push(`<button type="button" class="btn btn-outline-primary text-start" data-bs-dismiss="modal" onclick="openGlobalSearchModal()"><i class="fa-solid fa-magnifying-glass me-2"></i> بحث شامل فوري</button>`);
+    body.innerHTML = btns.join('');
+    bootstrap.Modal.getOrCreateInstance(byId('quickActionsModal')).show();
+  }
+
+  // --- البحث العالمي الشامل (Ctrl+K) ---
+  function openGlobalSearchModal() {
+    if (!APP_DATA) return;
+    if (byId('globalSearchInput')) byId('globalSearchInput').value = '';
+    if (byId('globalSearchResults')) {
+      byId('globalSearchResults').innerHTML = '<div class="text-center text-muted py-4 small"><i class="fa-solid fa-sparkles mb-2 d-block fs-4" style="color:var(--accent);"></i>ابدأ بكتابة حرفين على الأقل للبحث الفوري في جميع أقسام المؤسسة</div>';
+    }
+    const modalEl = byId('globalSearchModal');
+    const inst = bootstrap.Modal.getOrCreateInstance(modalEl);
+    inst.show();
+    setTimeout(() => { if (byId('globalSearchInput')) byId('globalSearchInput').focus(); }, 250);
+  }
+
+  function runGlobalSearch() {
+    const qRaw = byId('globalSearchInput') ? byId('globalSearchInput').value.trim() : '';
+    const box = byId('globalSearchResults');
+    if (!box || !APP_DATA) return;
+    if (qRaw.length < 2) {
+      box.innerHTML = '<div class="text-center text-muted py-4 small">اكتب حرفين على الأقل للبحث...</div>';
+      return;
+    }
+    const q = normGrade(qRaw);
+    const matches = [];
+
+    if (userHasPerm('students')) {
+      arrOf(APP_DATA.stStudents).forEach(s => {
+        if (matches.length < 30 && (normGrade(s.name).includes(q) || String(s.whatsapp || '').includes(qRaw))) {
+          matches.push({ icon: 'fa-user-graduate', badge: 'طالب', title: s.name, sub: `${s.grade} • ${s.status}`, action: `closeGlobalSearchAndOpen('st', ${s.row})` });
+        }
+      });
+    }
+    if (userHasPerm('kindergarten')) {
+      arrOf(APP_DATA.kgStudents).forEach(k => {
+        if (matches.length < 40 && (normGrade(k.name).includes(q) || String(k.whatsapp || '').includes(qRaw))) {
+          matches.push({ icon: 'fa-child-reaching', badge: 'روضة', title: k.name, sub: `${k.grade} • ${k.status}`, action: `closeGlobalSearchAndOpen('kg', ${k.row})` });
+        }
+      });
+    }
+    if (userHasPerm('reports') || userHasPerm('payments')) {
+      arrOf(APP_DATA.teachers).forEach(t => {
+        if (matches.length < 50 && normGrade(t.name).includes(q)) {
+          matches.push({ icon: 'fa-chalkboard-user', badge: 'معلم', title: t.name, sub: `${t.type} • ${t.status}`, action: `closeGlobalSearchAndOpen('teacher', '${escAttr(t.name)}')` });
+        }
+      });
+    }
+    if (userHasPerm('expenses')) {
+      arrOf(APP_DATA.entities).forEach(e => {
+        if (matches.length < 58 && normGrade(e.name).includes(q)) {
+          matches.push({ icon: 'fa-user-tie', badge: e.category || 'جهة', title: e.name, sub: e.salary ? `راتب: ${e.salary.toLocaleString()}$` : 'جهة صرف', action: `closeGlobalSearchAndOpen('entity', '${escAttr(e.name)}')` });
+        }
+      });
+    }
+    arrOf(APP_DATA.transactions).forEach(tx => {
+      if (matches.length < 65 && (normGrade(tx.receiptNo || '').includes(q) || normGrade(tx.voucherNo || '').includes(q) || normGrade(tx.summary || '').includes(q))) {
+        matches.push({ icon: 'fa-receipt', badge: tx.sheetName, title: `${tx.teacher} — ${tx.date}`, sub: tx.summary, action: `closeGlobalSearchAndOpen('log', '${escAttr(qRaw)}')` });
+      }
+    });
+
+    if (!matches.length) {
+      box.innerHTML = '<div class="text-center text-muted py-4 small"><i class="fa-regular fa-face-meh mb-2 d-block fs-4"></i>لم يتم العثور على نتائج مطابقة لـ "' + qRaw.replace(/</g, '&lt;') + '"</div>';
+      return;
+    }
+
+    box.innerHTML = matches.slice(0, 25).map(m => `
+      <div class="gsearch-item" onclick="${m.action}">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fa-solid ${m.icon}" style="color:var(--accent); width:20px; text-align:center;"></i>
+          <div>
+            <div class="fw-bold small">${m.title}</div>
+            <div class="text-muted" style="font-size:0.76rem;">${m.sub}</div>
+          </div>
+        </div>
+        <span class="badge bg-primary">${m.badge}</span>
+      </div>`).join('');
+  }
+
+  function closeGlobalSearchAndOpen(kind, ref) {
+    const m = bootstrap.Modal.getInstance(byId('globalSearchModal'));
+    if (m) m.hide();
+    if (kind === 'st' || kind === 'kg') {
+      EDU_SEC = kind;
+      openStudentStatement(Number(ref), kind);
+    } else if (kind === 'teacher') {
+      openTeacherPayslip(String(ref));
+    } else if (kind === 'entity') {
+      openUnifiedReports();
+      if (byId('urCategory')) byId('urCategory').value = 'staff';
+      if (byId('urSearch')) byId('urSearch').value = String(ref);
+      generateUnifiedStatement();
+    } else if (kind === 'log') {
+      openView('logs');
+      if (byId('logFSearch')) { byId('logFSearch').value = String(ref); renderLogs(); }
+    }
   }
 
 </script>
