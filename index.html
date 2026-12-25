@@ -1787,7 +1787,20 @@
   let collectionsChartInst = null;
 
   const byId = (id) => document.getElementById(id);
-  const KG_GRADES = ['روضة أولى', 'روضة ثانية', 'روضة ثالثة'];
+  const KG_GRADES = ['روضة أولى', 'روضة ثانية', 'روضة ثانية صباحي', 'روضة ثالثة'];
+  function normGrade(g) {
+    return String(g || '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/بكلوريا/g, 'بكالوريا')
+      .toLowerCase();
+  }
+  function sameGrade(a, b) {
+    return normGrade(a) === normGrade(b);
+  }
   const ST_GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر تحضيري', 'بكالوريا علمي', 'بكالوريا أدبي'];
   const showLoader = (s) => { const el = byId('loader'); if (el) el.style.display = s ? 'flex' : 'none'; };
   const escAttr = (str) => String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
@@ -2435,7 +2448,7 @@
     const fg = byId('edFGrade').value, ft = byId('edFTType').value, ftr = byId('edFTrans').value, fs = byId('edFStatus').value;
     const list = getEduList().filter(s =>
       (!q || s.name.toLowerCase().includes(q)) &&
-      (fg === 'all' || s.grade === fg) &&
+      (fg === 'all' || sameGrade(s.grade, fg)) &&
       (ft === 'all' || s.tuitionType === ft) &&
       (ftr === 'all' || s.transport === ftr) &&
       (fs === 'all' || s.status === fs)
@@ -2558,7 +2571,7 @@
     const minRem = Number(byId('unpaidFMin').value) || 0, sortDir = byId('unpaidSort').value;
 
     let rows = getEduList()
-      .filter(s => s.status === 'نشط' && (filterType === 'all' || s.tuitionType === filterType) && (fg === 'all' || s.grade === fg) && (!q || s.name.toLowerCase().includes(q)))
+      .filter(s => s.status === 'نشط' && (filterType === 'all' || s.tuitionType === filterType) && (fg === 'all' || sameGrade(s.grade, fg)) && (!q || s.name.toLowerCase().includes(q)))
       .map(s => ({ s, bal: calcStudentBalance(s, period) }))
       .filter(x => x.bal.totalRem > 0 && x.bal.totalRem >= minRem);
 
@@ -2695,7 +2708,7 @@
 
     const filtered = enriched.filter(item =>
       (filter === 'all' || (filter === 'paid' && item.isPaid) || (filter === 'unpaid' && !item.isPaid && item.status === 'نشط')) &&
-      (fg === 'all' || item.grade === fg) &&
+      (fg === 'all' || sameGrade(item.grade, fg)) &&
       (!q || item.student.toLowerCase().includes(q))
     );
 
@@ -4336,7 +4349,7 @@
     const grade = byId('ceGrade').value;
     const period = byId('cePeriod').value || (APP_DATA ? APP_DATA.currentMonth : getDamascusNowInfo().month);
     const mode = byId('ceMode').value;
-    const students = getEduList(sec).filter(s => s.status === 'نشط' && (grade === 'all' || s.grade === grade));
+    const students = getEduList(sec).filter(s => s.status === 'نشط' && (grade === 'all' || sameGrade(s.grade, grade)));
     if (!students.length) return showAlert('لا يوجد طلاب نشطون في الصف المحدد.', true);
 
     const buildSheetRows = (items) => {
