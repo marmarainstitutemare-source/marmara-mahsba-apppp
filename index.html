@@ -350,7 +350,7 @@
             <div class="col-md-3"><button type="button" class="btn btn-sm btn-outline-danger w-100" onclick="clearFinFilter()">مسح الفلاتر</button></div>
           </div>
           <div id="finSummary" class="summary-strip"></div>
-          <div class="table-responsive"><table id="finTable" class="table table-bordered table-hover align-middle text-center small"><thead class="bg-marmara"><tr><th>المعلم</th><th>التعاقد</th><th>الحصص</th><th>البديل</th><th>الغياب</th><th>الأساسي</th><th>المكافآت</th><th>الخصومات</th><th>المقبوضات</th><th>المتبقي</th></tr></thead><tbody id="finTableBody"></tbody></table></div>
+          <div class="table-responsive"><table id="finTable" class="table table-bordered table-hover align-middle text-center small"><thead class="bg-marmara"><tr><th>المعلم</th><th>التعاقد</th><th>الحصص</th><th>البديل</th><th>الغياب</th><th>الأساسي</th><th>المكافآت</th><th>الخصومات</th><th>المقبوضات</th><th>المتبقي</th><th class="no-print">قسيمة</th></tr></thead><tbody id="finTableBody"></tbody></table></div>
         </div>
       </div>
 
@@ -372,10 +372,17 @@
         <div id="statementArea" class="card p-4 d-none"></div>
       </div>
 
-      <!-- 9. قسم الروضة والطلاب (شاشة القبض) -->
+      <!-- 9. قسم الروضة والطلاب (شاشة القبض + القبض العائلي + تعدد العملات) -->
       <div id="tab-edu-pay" class="tab-section d-none">
-        <div class="card p-3 mx-auto" style="max-width: 650px;">
-          <h5 class="fw-bold mb-3" id="eduPayTitle">تسجيل قبض</h5>
+        <div class="card p-3 mx-auto" style="max-width: 680px;">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="fw-bold m-0" id="eduPayTitle">تسجيل قبض</h5>
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" id="epModeSingleBtn" class="btn btn-marmara" onclick="switchEduPayMode('single')">طالب واحد</button>
+              <button type="button" id="epModeFamilyBtn" class="btn btn-outline-primary" onclick="switchEduPayMode('family')"><i class="fa-solid fa-people-roof"></i> قبض عائلي (أخوة)</button>
+            </div>
+          </div>
+
           <form id="eduPayForm" onsubmit="return submitEduPay(event)">
             <div class="mb-3"><label class="form-label">التاريخ</label><input type="date" id="epDate" class="form-control auto-date" required></div>
             <div class="mb-3 position-relative">
@@ -392,12 +399,56 @@
               </div>
               <div class="col-6 mb-3"><label class="form-label">الشهر / الفترة</label><input type="month" id="epPeriod" class="form-control" required onchange="updateEduBalanceBox()"></div>
             </div>
+            <div class="p-2 rounded bg-light border mb-3">
+              <div class="row g-2 align-items-end">
+                <div class="col-4">
+                  <label class="form-label small mb-1">عملة السداد</label>
+                  <select id="epOrigCur" class="form-select form-select-sm" onchange="onFxCurrencyChange('ep')">
+                    <option value="$">دولار ($)</option>
+                    <option value="ل.ت">ليرة تركية (ل.ت)</option>
+                    <option value="ل.س">ليرة سورية (ل.س)</option>
+                  </select>
+                </div>
+                <div class="col-4 d-none" id="epOrigAmtWrap">
+                  <label class="form-label small mb-1">المبلغ بالعملة</label>
+                  <input type="number" id="epOrigAmt" class="form-control form-control-sm" min="0" step="any" oninput="calcFxToUsd('ep')">
+                </div>
+                <div class="col-4 d-none" id="epFxRateWrap">
+                  <label class="form-label small mb-1">سعر الصرف (لكل 1$)</label>
+                  <input type="number" id="epFxRate" class="form-control form-control-sm" min="0.01" step="any" oninput="calcFxToUsd('ep')">
+                </div>
+              </div>
+            </div>
             <div class="row">
-              <div class="col-6 mb-3"><label class="form-label">المبلغ المقبوض</label><input type="number" id="epAmount" class="form-control" min="0.01" step="any" required></div>
+              <div class="col-6 mb-3"><label class="form-label">المبلغ المقبوض ($)</label><input type="number" id="epAmount" class="form-control" min="0.01" step="any" required></div>
               <div class="col-6 mb-3"><label class="form-label">طريقة الدفع</label><select id="epMethod" class="form-select"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
             </div>
             <div class="mb-3"><label class="form-label">ملاحظات</label><input type="text" id="epNotes" class="form-control"></div>
             <button type="submit" class="btn btn-marmara w-100 py-2">حفظ الدفعة وإصدار إيصال</button>
+          </form>
+
+          <!-- نموذج القبض العائلي الموحد للأخوة -->
+          <form id="familyPayForm" class="d-none" onsubmit="return submitFamilyPay(event)">
+            <div class="alert alert-light border small py-2 mb-3">ابحث باسم أي طالب لإضافته (وسيتم اقتراح إخوته الذين يشتركون بنفس رقم الواتساب تلقائياً) ثم أصدر لهم <strong>إيصالاً عائلياً واحداً</strong>.</div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label small">التاريخ</label><input type="date" id="fpDate" class="form-control form-control-sm auto-date" required></div>
+              <div class="col-6"><label class="form-label small">الشهر / الفترة</label><input type="month" id="fpPeriod" class="form-control form-control-sm" required></div>
+            </div>
+            <div class="mb-2 position-relative">
+              <label class="form-label small">إضافة طالب / أخ لقائمة الإيصال</label>
+              <input type="text" id="fpSearch" class="form-control form-control-sm" placeholder="اكتب أول حرفين من اسم الطالب أو رقم الواتساب..." autocomplete="off" oninput="filterFamilyAc()">
+              <div id="fpAcList" class="ac-list d-none"></div>
+            </div>
+            <div id="fpItemsBox" class="mb-3"></div>
+            <div class="row g-2 mb-3">
+              <div class="col-6"><label class="form-label small">طريقة الدفع</label><select id="fpMethod" class="form-select form-select-sm"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
+              <div class="col-6"><label class="form-label small">ملاحظات</label><input type="text" id="fpNotes" class="form-control form-control-sm" placeholder="اختياري"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border mb-3">
+              <span class="small fw-bold">إجمالي الإيصال العائلي:</span>
+              <strong id="fpTotalDisplay" class="fs-5 text-success">0 $</strong>
+            </div>
+            <button type="submit" class="btn btn-marmara w-100 py-2 fw-bold">حفظ القبض العائلي وإصدار إيصال موحّد</button>
           </form>
         </div>
       </div>
@@ -471,7 +522,8 @@
         <div class="card p-3 mb-3">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <h5 class="fw-bold m-0" id="unpaidTitle">المتخلفون عن الدفع</h5>
-            <div class="d-flex gap-1 no-print">
+            <div class="d-flex flex-wrap gap-1 no-print">
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="openWaSettingsModal()"><i class="fa-solid fa-gear"></i> قالب واتساب وشام كاش</button>
               <button type="button" class="btn btn-sm btn-marmara" onclick="openClassExportModal(EDU_SEC)"><i class="fa-solid fa-file-excel"></i> كشف صف (مسدد/غير مسدد)</button>
               <button type="button" class="btn btn-sm btn-outline-success" onclick="exportTableExcel('unpaidTable', byId('unpaidTitle').textContent)">تصدير الجدول</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" onclick="printCurrentSection(byId('unpaidTitle').textContent)">طباعة</button>
@@ -489,9 +541,10 @@
             </div>
           </div>
         </div>
+        <div class="row g-2 mb-3 no-print" id="unpaidAgingCards"></div>
         <div class="card p-3">
           <div id="unpaidSummary" class="summary-strip"></div>
-          <div class="table-responsive"><table id="unpaidTable" class="table table-sm table-hover align-middle"><thead class="table-light"><tr><th>الاسم</th><th>الصف</th><th>النظام</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th class="no-print">واتساب</th></tr></thead><tbody id="unpaidTableBody"></tbody></table></div>
+          <div class="table-responsive"><table id="unpaidTable" class="table table-sm table-hover align-middle"><thead class="table-light"><tr><th>الاسم</th><th>الصف</th><th>النظام</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th>عمر التأخير</th><th class="no-print">واتساب</th></tr></thead><tbody id="unpaidTableBody"></tbody></table></div>
         </div>
       </div>
 
@@ -700,9 +753,33 @@
                   </div>
                 </div>
                 <div class="mb-2"><label class="form-label small">التصنيف / نوع الصرف</label><input type="text" id="expCategory" list="expCatSuggestions" class="form-control" placeholder="مثال: راتب، سلفة، صيانة، قرطاسية..."><datalist id="expCatSuggestions"><option value="راتب"><option value="سلفة"><option value="دفعة على الحساب"><option value="صيانة"><option value="قرطاسية"><option value="مكافأة"></datalist></div>
+                <div class="p-2 rounded bg-light border mb-2">
+                  <div class="row g-1 align-items-end">
+                    <div class="col-4">
+                      <label class="form-label mb-0" style="font-size:0.75rem;">العملة</label>
+                      <select id="expOrigCur" class="form-select form-select-sm" onchange="onFxCurrencyChange('exp')">
+                        <option value="$">$</option>
+                        <option value="ل.ت">ل.ت</option>
+                        <option value="ل.س">ل.س</option>
+                      </select>
+                    </div>
+                    <div class="col-4 d-none" id="expOrigAmtWrap">
+                      <label class="form-label mb-0" style="font-size:0.75rem;">بالعملة</label>
+                      <input type="number" id="expOrigAmt" class="form-control form-control-sm" min="0" step="any" oninput="calcFxToUsd('exp')">
+                    </div>
+                    <div class="col-4 d-none" id="expFxRateWrap">
+                      <label class="form-label mb-0" style="font-size:0.75rem;">سعر الصرف</label>
+                      <input type="number" id="expFxRate" class="form-control form-control-sm" min="0.01" step="any" oninput="calcFxToUsd('exp')">
+                    </div>
+                  </div>
+                </div>
                 <div class="row">
-                  <div class="col-6 mb-2"><label class="form-label small">المبلغ</label><input type="number" id="expAmount" class="form-control" min="0.01" step="any" required></div>
+                  <div class="col-6 mb-2"><label class="form-label small">المبلغ ($)</label><input type="number" id="expAmount" class="form-control" min="0.01" step="any" required></div>
                   <div class="col-6 mb-2"><label class="form-label small">طريقة الدفع</label><select id="expMethod" class="form-select"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small"><i class="fa-solid fa-camera text-info"></i> تصوير / إرفاق صورة الفاتورة (اختياري)</label>
+                  <input type="file" id="expReceiptImg" class="form-control form-control-sm" accept="image/*" capture="environment">
                 </div>
                 <div class="mb-2"><label class="form-label small">ملاحظات</label><input type="text" id="expNotes" class="form-control"></div>
                 <div class="form-check mb-3">
@@ -850,6 +927,23 @@
             <button type="button" class="btn btn-outline-danger btn-sm py-2" onclick="runClearHourlyAgreedSessions()">🧹 حذف الساعات المتفق عليها لمعلمي الساعات فقط</button>
           </div>
           <div id="migResultBox" class="alert alert-info mt-3 d-none" style="white-space: pre-line;"></div>
+
+          <hr class="my-4">
+          <h6 class="fw-bold mb-2" style="color:var(--primary);"><i class="fa-solid fa-graduation-cap me-1" style="color:var(--gold);"></i> إقفال السنة الدراسية وترحيل الذمم (للمدير فقط)</h6>
+          <p class="small text-muted mb-2">يقوم تلقائياً بـ: (1) أخذ نسخة أرشيف كاملة في Drive، (2) ترحيل جميع الذمم المتبقية للطلاب والروضة إلى ورقة <strong>أرشيف_ذمم_السنوات</strong>، و(3) ترفيع الطلاب النشطين للصف الأعلى اختيارياً.</p>
+          <div class="row g-2 align-items-end mb-2">
+            <div class="col-md-6">
+              <label class="form-label small mb-1">اسم السنة الدراسية المنتهية</label>
+              <input type="text" id="closeYearLabel" class="form-control form-control-sm" value="2026-2027">
+            </div>
+            <div class="col-md-6">
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="closeYearPromote">
+                <label class="form-check-label small fw-bold" for="closeYearPromote">ترفيع الطلاب النشطين للصف الأعلى تلقائياً</label>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-warning fw-bold w-100 py-2" onclick="runCloseAcademicYear()"><i class="fa-solid fa-box-archive me-1"></i> تنفيذ إقفال السنة الدراسية وترحيل الذمم</button>
         </div>
       </div>
 
@@ -877,6 +971,43 @@
               <thead class="table-light"><tr><th>الاسم</th><th>الفئة</th><th>الدورة الحالية (من ← إلى)</th><th>الراتب المتفق</th><th>المدفوع (رواتب/سلف)</th><th>المتبقي</th><th>الحالة</th><th class="no-print">إجراء</th></tr></thead>
               <tbody id="payrollTableBody"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- إدارة السلف التراكمية المقسطة -->
+        <div class="card p-3 mt-3" style="border-top: 3px solid var(--accent);">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h6 class="fw-bold m-0" style="color:var(--primary);"><i class="fa-solid fa-hand-holding-dollar me-1" style="color:var(--accent);"></i> إدارة السلف المقسطة (للموظفين والسائقين والمعلمين)</h6>
+          </div>
+          <div class="row g-3">
+            <div class="col-lg-4 no-print">
+              <form id="advanceForm" class="p-2 rounded bg-light border" onsubmit="return submitStaffAdvance(event)">
+                <div class="mb-2"><label class="form-label small mb-1">التاريخ</label><input type="date" id="advDate" class="form-control form-control-sm auto-date" required></div>
+                <div class="mb-2"><label class="form-label small mb-1">الاسم</label><input type="text" id="advName" list="advPeopleDatalist" class="form-control form-control-sm" placeholder="اكتب اسم الموظف أو المعلم أو السائق..." required><datalist id="advPeopleDatalist"></datalist></div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6"><label class="form-label small mb-1">الفئة</label><select id="advCat" class="form-select form-select-sm"><option value="موظف">موظف</option><option value="سائق (مواصلات)">سائق</option><option value="معلم">معلم</option></select></div>
+                  <div class="col-6"><label class="form-label small mb-1">طريقة الصرف</label><select id="advMethod" class="form-select form-select-sm"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6"><label class="form-label small mb-1">إجمالي السلفة ($)</label><input type="number" id="advTotal" class="form-control form-control-sm" min="1" step="any" required></div>
+                  <div class="col-6"><label class="form-label small mb-1">عدد الأقساط</label><input type="number" id="advInsts" class="form-control form-control-sm" min="1" max="24" value="3" required></div>
+                </div>
+                <div class="mb-2"><label class="form-label small mb-1">ملاحظات</label><input type="text" id="advNotes" class="form-control form-control-sm" placeholder="اختياري"></div>
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="advPostExp" checked>
+                  <label class="form-check-label small" for="advPostExp">خصم المبلغ تلقائياً من الصندوق (سند صرف)</label>
+                </div>
+                <button type="submit" class="btn btn-marmara btn-sm w-100">تسجيل السلفة المقسطة</button>
+              </form>
+            </div>
+            <div class="col-lg-8">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                  <thead class="table-light"><tr><th>الرقم</th><th>الاسم</th><th>الإجمالي</th><th>القسط</th><th>المسدد</th><th>المتبقي</th><th>الحالة</th><th class="no-print">إجراء</th></tr></thead>
+                  <tbody id="advancesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1619,6 +1750,58 @@
   </div>
 </div>
 
+
+<!-- نافذة قسيمة الراتب الرسمية (Payslip) -->
+<div class="modal fade" id="payslipModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-marmara text-white no-print">
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-file-invoice-dollar me-1"></i> قسيمة راتب رسمية (Payslip)</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="payslipBody"></div>
+      <div class="modal-footer no-print">
+        <button type="button" class="btn btn-success btn-sm" id="payslipWaBtn"><i class="fa-brands fa-whatsapp"></i> إرسال عبر واتساب</button>
+        <button type="button" class="btn btn-marmara btn-sm" onclick="openPrintableHtml('قسيمة راتب', byId('payslipBody').innerHTML) || window.print()"><i class="fa-solid fa-print"></i> طباعة / PDF</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إعدادات قالب واتساب وشام كاش وبداية العام الدراسي -->
+<div class="modal fade" id="waSettingsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-marmara text-white">
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-gear me-1"></i> إعدادات التذكير (واتساب / شام كاش) وبداية العام</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="return submitAppSettings(event)">
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label small fw-bold">شهر بداية العام الدراسي (لحساب الأشهر المنقضية للشهري)</label>
+            <input type="month" id="setAcadStart" class="form-control form-control-sm" value="2026-09" required>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small fw-bold">اسم حساب شام كاش</label><input type="text" id="setShamName" class="form-control form-control-sm" placeholder="مؤسسة مرمرة التعليمية"></div>
+            <div class="col-6"><label class="form-label small fw-bold">كود / رقم شام كاش</label><input type="text" id="setShamCode" class="form-control form-control-sm" placeholder="اختياري"></div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-bold">قالب رسالة التذكير عبر واتساب</label>
+            <textarea id="setWaTpl" rows="4" class="form-control form-control-sm"></textarea>
+            <div class="small text-muted mt-1">المتغيرات المتاحة: <code>{الاسم}</code> ، <code>{الصف}</code> ، <code>{المتبقي}</code> ، <code>{الفترة}</code></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-marmara btn-sm">حفظ الإعدادات على الخادم</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">إغلاق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxZLulUPNIywQ_SIPR5a67IWvZ-AdkMVnPKKMed11WcAo3Tx-wDxhdxTUnjOrXpn8cxPQ/exec';
@@ -1730,6 +1913,8 @@
       payrollClosings: arrOf(d.payrollClosings),
       financialSummary: d.financialSummary || null,
       obligationsSummary: d.obligationsSummary || null,
+      staffAdvances: arrOf(d.staffAdvances),
+      appSettings: d.appSettings || {},
       healthAlerts: arrOf(d.healthAlerts),
       dismissedAlertsCount: Number(d.dismissedAlertsCount || 0),
       lastBackupAt: String(d.lastBackupAt || '')
@@ -2407,7 +2592,7 @@
 
   function submitEduPay(e) {
     if (e) e.preventDefault();
-    sendEduPay({ date: byId('epDate').value, student: byId('epSearch').value, payType: byId('epPayType').value, period: byId('epPeriod').value, amount: byId('epAmount').value, method: byId('epMethod').value, notes: byId('epNotes').value });
+    sendEduPay({ date: byId('epDate').value, student: byId('epSearch').value, payType: byId('epPayType').value, period: byId('epPeriod').value, amount: byId('epAmount').value, method: byId('epMethod').value, notes: byId('epNotes').value, origCurrency: byId('epOrigCur') ? byId('epOrigCur').value : '$', origAmount: byId('epOrigAmt') ? byId('epOrigAmt').value : 0, exchangeRate: byId('epFxRate') ? byId('epFxRate').value : 0 });
     return false;
   }
 
@@ -2566,16 +2751,47 @@
     renderUnpaid();
   }
 
+  let UNPAID_AGING_BUCKET = 'all';
+  function setUnpaidAgingBucket(b) { UNPAID_AGING_BUCKET = (UNPAID_AGING_BUCKET === b) ? 'all' : b; renderUnpaid(); }
+
   function renderUnpaid() {
     const filterType = byId('unpaidType').value, period = byId('unpaidMonth').value;
     const fg = byId('unpaidFGrade').value, q = byId('unpaidFSearch').value.trim().toLowerCase();
     const minRem = Number(byId('unpaidFMin').value) || 0, sortDir = byId('unpaidSort').value;
+    const todayMs = new Date((APP_DATA.today || getDamascusNowInfo().today) + 'T00:00:00Z').getTime();
+    const acadStart = ((APP_DATA.appSettings && APP_DATA.appSettings.academicStartMonth) || '2026-09') + '-01';
+    const acadStartMs = new Date(acadStart + 'T00:00:00Z').getTime();
+    const allPays = getEduPays();
+    const lastPayMap = {};
+    allPays.forEach(p => {
+      const k = p.student;
+      if (!lastPayMap[k] || String(p.isoDate) > lastPayMap[k]) lastPayMap[k] = String(p.isoDate || '');
+    });
 
-    let rows = getEduList()
+    let baseRows = getEduList()
       .filter(s => s.status === 'نشط' && (filterType === 'all' || s.tuitionType === filterType) && (fg === 'all' || sameGrade(s.grade, fg)) && (!q || s.name.toLowerCase().includes(q)))
-      .map(s => ({ s, bal: calcStudentBalance(s, period) }))
+      .map(s => {
+        const bal = calcStudentBalance(s, period);
+        const lastIso = lastPayMap[s.name] || '';
+        const refMs = lastIso ? new Date(lastIso + 'T00:00:00Z').getTime() : acadStartMs;
+        const daysLate = Math.max(0, Math.floor((todayMs - refMs) / 86400000));
+        const bucket = !lastIso || daysLate > 60 ? '60+' : (daysLate > 30 ? '31-60' : '0-30');
+        return { s, bal, daysLate, bucket, hasPaidEver: !!lastIso };
+      })
       .filter(x => x.bal.totalRem > 0 && x.bal.totalRem >= minRem);
 
+    const b1 = baseRows.filter(x => x.bucket === '0-30');
+    const b2 = baseRows.filter(x => x.bucket === '31-60');
+    const b3 = baseRows.filter(x => x.bucket === '60+');
+    const sumB = (arr) => arr.reduce((a, x) => a + x.bal.totalRem, 0).toLocaleString();
+    if (byId('unpaidAgingCards')) {
+      byId('unpaidAgingCards').innerHTML = `
+        <div class="col-4"><div class="card p-2 text-center border ${UNPAID_AGING_BUCKET === '0-30' ? 'border-success bg-success-subtle' : ''}" style="cursor:pointer;" onclick="setUnpaidAgingBucket('0-30')"><small class="text-muted">تأخير 0-30 يوماً</small><div class="fw-bold text-success">${b1.length} طالب (${sumB(b1)}$)</div></div></div>
+        <div class="col-4"><div class="card p-2 text-center border ${UNPAID_AGING_BUCKET === '31-60' ? 'border-warning bg-warning-subtle' : ''}" style="cursor:pointer;" onclick="setUnpaidAgingBucket('31-60')"><small class="text-muted">تأخير 31-60 يوماً</small><div class="fw-bold text-warning-emphasis">${b2.length} طالب (${sumB(b2)}$)</div></div></div>
+        <div class="col-4"><div class="card p-2 text-center border ${UNPAID_AGING_BUCKET === '60+' ? 'border-danger bg-danger-subtle' : ''}" style="cursor:pointer;" onclick="setUnpaidAgingBucket('60+')"><small class="text-muted">حرج (+60 يوم / لم يدفع)</small><div class="fw-bold text-danger">${b3.length} طالب (${sumB(b3)}$)</div></div></div>`;
+    }
+
+    let rows = UNPAID_AGING_BUCKET === 'all' ? baseRows : baseRows.filter(x => x.bucket === UNPAID_AGING_BUCKET);
     rows.sort((a, b) => sortDir === 'desc' ? (b.bal.totalRem - a.bal.totalRem) : (a.bal.totalRem - b.bal.totalRem));
 
     const sumDue = rows.reduce((a, x) => a + x.bal.tuitionDue + x.bal.transDue, 0);
@@ -2587,14 +2803,17 @@
       <span>إجمالي المدفوع: <strong class="text-success">${sumPaid.toLocaleString()}</strong></span>
       <span>إجمالي المتبقي: <strong class="text-danger">${sumRem.toLocaleString()}</strong></span>`;
 
-    byId('unpaidTableBody').innerHTML = rows.map(({ s, bal }) => {
-      const msg = 'السلام عليكم، نود تذكيركم بالقسط المستحق للطالب (' + s.name + ' - ' + s.grade + ') والمبلغ المتبقي هو: ' + bal.totalRem + '. مؤسسة مرمرة التعليمية.';
+    byId('unpaidTableBody').innerHTML = rows.map(({ s, bal, daysLate, bucket, hasPaidEver }) => {
+      const msg = buildUnpaidWaMessage(s, bal.totalRem, period);
       const cleanPhone = String(s.whatsapp || '').replace(/[^0-9]/g, '').replace(/^00/, '');
       const waBtn = cleanPhone
         ? `<a href="https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent(msg)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success">واتساب</a>`
         : '<span class="text-muted small">لا يوجد رقم</span>';
-      return `<tr><td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${s.name}</span></td><td>${s.grade}</td><td>${s.tuitionType}</td><td>${(bal.tuitionDue + bal.transDue).toLocaleString()}</td><td>${(bal.tuitionPaid + bal.transPaid).toLocaleString()}</td><td class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</td><td class="no-print">${waBtn}</td></tr>`;
-    }).join('') || '<tr><td colspan="7" class="text-center text-success">لا يوجد متخلفون عن الدفع حسب الفلتر المحدد</td></tr>';
+      const ageBadge = !hasPaidEver
+        ? '<span class="badge bg-danger">لم يدفع بعد</span>'
+        : `<span class="badge ${bucket === '60+' ? 'bg-danger' : (bucket === '31-60' ? 'bg-warning text-dark' : 'bg-info text-dark')}">${daysLate} يوم</span>`;
+      return `<tr><td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${s.name}</span></td><td>${s.grade}</td><td>${s.tuitionType}</td><td>${(bal.tuitionDue + bal.transDue).toLocaleString()}</td><td>${(bal.tuitionPaid + bal.transPaid).toLocaleString()}</td><td class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</td><td>${ageBadge}</td><td class="no-print">${waBtn}</td></tr>`;
+    }).join('') || '<tr><td colspan="8" class="text-center text-success">لا يوجد متخلفون عن الدفع حسب الفلتر المحدد</td></tr>';
   }
 
   function openTransportMonthly(btn) {
@@ -3330,7 +3549,7 @@
 
     const totalAll = APP_DATA.totalTransactionsCount || (APP_DATA.transactions || []).length;
     byId('logsSummary').innerHTML = `<span>عرض <strong>${pageItems.length}</strong> من <strong>${list.length}</strong> حركة مطابقة</span> <span class="text-muted">(إجمالي السجل: ${totalAll})</span>`;
-    byId('logsTableBody').innerHTML = pageItems.map(r => `<tr><td><span class="badge bg-secondary">${r.sheetName}</span></td><td>${r.date}</td><td class="fw-bold">${r.teacher}</td><td>${r.summary}</td><td class="small text-muted">${r.by || '—'}</td><td class="no-print">${buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد حركات مطابقة</td></tr>';
+    byId('logsTableBody').innerHTML = pageItems.map(r => `<tr class="${r.voided ? 'table-secondary text-muted text-decoration-line-through' : ''}"><td><span class="badge ${r.voided ? 'bg-dark' : 'bg-secondary'}">${r.sheetName}</span></td><td>${r.date}</td><td class="fw-bold">${r.teacher}</td><td>${r.summary}${r.invoiceUrl ? ` <a href="${r.invoiceUrl}" target="_blank" class="badge bg-info text-dark text-decoration-none">📎 فاتورة</a>` : ''}</td><td class="small text-muted">${r.by || '—'}</td><td class="no-print">${r.voided ? '<span class="badge bg-secondary">ملغى</span>' : buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد حركات مطابقة</td></tr>';
 
     if (byId('logsPager')) {
       byId('logsPager').innerHTML = totalPages > 1
@@ -3356,7 +3575,7 @@
     const sPaid = list.reduce((a, r) => a + r.paid, 0);
     const sRem = list.reduce((a, r) => a + r.remaining, 0);
     byId('finSummary').innerHTML = `<span>العدد: <strong>${list.length}</strong></span><span>المستحقات: <strong>${sDue.toLocaleString()}</strong></span><span>المقبوضات: <strong class="text-success">${sPaid.toLocaleString()}</strong></span><span>المتبقي: <strong class="text-danger">${sRem.toLocaleString()}</strong></span>`;
-    byId('finTableBody').innerHTML = list.map(r => `<tr><td class="fw-bold">${r.name}</td><td>${r.type}</td><td>${r.totalSessions}</td><td>${r.subSessions}</td><td>${r.absSessions}</td><td>${r.baseDue}</td><td>${r.bonuses}</td><td>${r.deductions}</td><td>${r.paid}</td><td class="fw-bold text-danger">${r.remaining}</td></tr>`).join('') || '<tr><td colspan="10" class="text-center text-muted">لا توجد بيانات مطابقة</td></tr>';
+    byId('finTableBody').innerHTML = list.map(r => `<tr><td class="fw-bold">${r.name}</td><td>${r.type}</td><td>${r.totalSessions}</td><td>${r.subSessions}</td><td>${r.absSessions}</td><td>${r.baseDue}</td><td>${r.bonuses}</td><td>${r.deductions}</td><td>${r.paid}</td><td class="fw-bold text-danger">${r.remaining}</td><td class="no-print"><button type="button" class="btn btn-sm btn-outline-primary" title="قسيمة راتب" onclick="openTeacherPayslip('${escAttr(r.name)}')">🧾</button></td></tr>`).join('') || '<tr><td colspan="11" class="text-center text-muted">لا توجد بيانات مطابقة</td></tr>';
   }
 
   function renderAuditLogs() {
@@ -3752,6 +3971,7 @@
   function onExpNameInput() {
     const dept = byId('expDept') ? byId('expDept').value : 'الكل';
     if (dept === 'الكل') { EXP_RESOLVED_DEPT = ''; const hintEl = byId('expResolvedHint'); if (hintEl) { hintEl.classList.add('d-none'); hintEl.innerHTML = ''; } }
+    if (!byId('expName').value.trim()) refreshExpCycleCard('');
     filterExpNameAc();
   }
 
@@ -3826,10 +4046,19 @@
       if (!confirm(`تنبيه: المبلغ المدخل (${enteredAmt.toLocaleString()}$) أكبر من المتبقي لهذه الدورة (${window.__CURRENT_EXP_CYCLE_REM.toLocaleString()}$) بفرق (${diffOver.toLocaleString()}$).
 هل تريد المتابعة وتسجيلها؟ (يمكنك كتابة "سلفة" في التصنيف لترحيل الفرق)`)) return false;
     }
-    const payload = { date: byId('expDate').value, dept: finalDept, name: typedName, category: byId('expCategory').value, amount: byId('expAmount').value, method: byId('expMethod').value, notes: byId('expNotes').value, cycleKey: activeCycleKey };
+    const payload = {
+      date: byId('expDate').value, dept: finalDept, name: typedName, category: byId('expCategory').value,
+      amount: byId('expAmount').value, method: byId('expMethod').value, notes: byId('expNotes').value,
+      cycleKey: activeCycleKey,
+      origCurrency: byId('expOrigCur') ? byId('expOrigCur').value : '$',
+      origAmount: byId('expOrigAmt') ? byId('expOrigAmt').value : 0,
+      exchangeRate: byId('expFxRate') ? byId('expFxRate').value : 0
+    };
     const sendWa = byId('expSendWa').checked;
-    IN_FLIGHT_SAVE = true; showLoader(true);
-    google.script.run.withSuccessHandler(res => {
+    const imgFile = (byId('expReceiptImg') && byId('expReceiptImg').files && byId('expReceiptImg').files[0]) ? byId('expReceiptImg').files[0] : null;
+    const doSendExpense = (finalPayload) => {
+      IN_FLIGHT_SAVE = true; showLoader(true);
+      google.script.run.withSuccessHandler(res => {
       IN_FLIGHT_SAVE = false; showLoader(false); showAlert(res.message, !res.success);
       if (res.success) {
         if (res.newEntityRecord) { APP_DATA.entities = APP_DATA.entities || []; APP_DATA.entities.push(res.newEntityRecord); }
@@ -3846,7 +4075,17 @@
         window.__CURRENT_EXP_CYCLE_REM = null;
         updateExpEntitiesList(); rerenderActiveViews();
       }
-    }).withFailureHandler(err => { IN_FLIGHT_SAVE = false; showLoader(false); showAlert(err.message, true); }).addExpense(TOKEN, payload);
+      }).withFailureHandler(err => { IN_FLIGHT_SAVE = false; showLoader(false); showAlert(err.message, true); }).addExpense(TOKEN, finalPayload);
+    };
+    if (imgFile) {
+      compressImageFile(imgFile, 1280, 0.72, (b64) => {
+        payload.receiptImageBase64 = b64;
+        payload.receiptImageMime = 'image/jpeg';
+        doSendExpense(payload);
+      });
+    } else {
+      doSendExpense(payload);
+    }
     return false;
   }
 
@@ -3868,7 +4107,7 @@
     ).sort((a, b) => String(b.isoDate || '').localeCompare(String(a.isoDate || '')) || (b.row - a.row));
     const sum = combined.reduce((a, e) => a + (Number(e.amount) || 0), 0);
     byId('expSummary').innerHTML = `<span>العدد: <strong>${combined.length}</strong></span><span>إجمالي المصروفات المفلترة: <strong class="text-danger">${sum.toLocaleString()} $</strong></span>`;
-    byId('expTableBody').innerHTML = combined.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${e.voucherNo}</span></td><td>${e.date}</td><td>${e.dept}</td><td class="fw-bold">${e.name}</td><td>${e.category}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${e.method}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد سندات صرف</td></tr>';
+    byId('expTableBody').innerHTML = combined.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${e.voucherNo}</span>${e.invoiceUrl ? ` <a href="${e.invoiceUrl}" target="_blank" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة">📎</a>` : ''}</td><td>${e.date}</td><td>${e.dept}</td><td class="fw-bold">${e.name}</td><td>${e.category}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${e.method}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد سندات صرف</td></tr>';
   }
 
   function openEditExpenseModal(row) {
@@ -4154,10 +4393,20 @@
     return { prev, cur, next, list: [prev, cur, next] };
   }
 
-  function calcPersonCycleStats(personName, agreedSalary, cycleObj, isFixedTeacher = false) {
+  function calcPersonCycleStats(personName, agreedSalary, cycleObj, isTeacher = false, teacherMeta = null) {
     const clean = String(personName || '').trim();
-    const exps = arrOf(APP_DATA && APP_DATA.expenses).filter(e => String(e.name || '').trim() === clean);
-    const tPays = isFixedTeacher ? arrOf(APP_DATA && APP_DATA.teacherPayments).filter(p => String(p.teacher || '').trim() === clean) : [];
+    const normClean = normGrade(clean);
+    const sameNm = (a) => normGrade(a) === normClean;
+
+    const exps = arrOf(APP_DATA && APP_DATA.expenses).filter(e => sameNm(e.name));
+    const expVouchers = new Set(exps.map(e => String(e.voucherNo || '').trim().toUpperCase()).filter(Boolean));
+    const tPays = isTeacher
+      ? arrOf(APP_DATA && APP_DATA.teacherPayments).filter(p => {
+          if (!sameNm(p.teacher)) return false;
+          const m = String(p.notes || '').match(/PV-\d+/i);
+          return !(m && expVouchers.has(m[0].toUpperCase()));
+        })
+      : [];
 
     const matchCycle = (item) => {
       if (item.cycleKey) return item.cycleKey === cycleObj.key;
@@ -4177,9 +4426,45 @@
       if (/سلف|سلفة/.test(String(p.notes || ''))) advancesTotal += amt;
     });
 
-    const agreed = Number(agreedSalary) || 0;
+    let baseDue = Number(agreedSalary) || 0;
+    let bonuses = 0, deductions = 0, netSessions = 0, rate = 0;
+    const isHourly = !!(isTeacher && teacherMeta && teacherMeta.type !== 'راتب ثابت');
+
+    if (isTeacher) {
+      const inRange = (iso) => {
+        const d = String(iso || '');
+        return d >= cycleObj.start && d <= cycleObj.end;
+      };
+      let executed = 0, extra = 0, subSessions = 0, absSessions = 0;
+      arrOf(APP_DATA && APP_DATA.transactions).forEach(tx => {
+        if (tx.voided || !inRange(tx.isoDate)) return;
+        if (tx.isSession && sameNm(tx.teacher)) {
+          executed += Number(tx.sessions) || 0;
+          extra += Number(tx.extra) || 0;
+        } else if (tx.isAbsence) {
+          if (sameNm(tx.teacher)) absSessions += Number(tx.absSessions) || 0;
+          if (tx.subStatus === 'يوجد بديل' && sameNm(tx.subTeacher)) subSessions += Number(tx.subSessions) || 0;
+        } else if (tx.isAdjustment && sameNm(tx.teacher)) {
+          if (tx.adjType === 'مكافأة') bonuses += Number(tx.amount) || 0;
+          else if (tx.adjType === 'خصم') deductions += Number(tx.amount) || 0;
+        }
+      });
+      if (isHourly) {
+        rate = Number(teacherMeta.rate) || 0;
+        netSessions = Math.max(0, Math.round((executed + extra + subSessions - absSessions) * 100) / 100);
+        baseDue = Math.round(netSessions * rate * 100) / 100;
+      }
+    }
+
+    const agreed = Math.round((baseDue + bonuses - deductions) * 100) / 100;
     const remaining = Math.round((agreed - paidTotal) * 100) / 100;
-    return { agreed, paidTotal: Math.round(paidTotal * 100) / 100, advancesTotal: Math.round(advancesTotal * 100) / 100, remaining };
+    return {
+      agreed, baseDue, bonuses: Math.round(bonuses * 100) / 100, deductions: Math.round(deductions * 100) / 100,
+      netSessions, rate, isHourly,
+      paidTotal: Math.round(paidTotal * 100) / 100,
+      advancesTotal: Math.round(advancesTotal * 100) / 100,
+      remaining
+    };
   }
 
   let EXP_ACTIVE_PERSON = null;
@@ -4189,8 +4474,9 @@
     const card = byId('expCycleCard');
     if (!card || !APP_DATA) return;
     const clean = String(personName || '').trim();
-    const ent = arrOf(APP_DATA.entities).find(e => e.name === clean && Number(e.salary) > 0);
-    const tch = arrOf(APP_DATA.teachers).find(t => t.name === clean && t.type === 'راتب ثابت' && Number(t.salary) > 0);
+    const normClean = normGrade(clean);
+    const ent = arrOf(APP_DATA.entities).find(e => normGrade(e.name) === normClean && Number(e.salary) > 0);
+    const tch = arrOf(APP_DATA.teachers).find(t => normGrade(t.name) === normClean);
 
     if (!ent && !tch) {
       card.classList.add('d-none');
@@ -4200,8 +4486,8 @@
     }
 
     EXP_ACTIVE_PERSON = ent
-      ? { name: ent.name, category: ent.category, salary: Number(ent.salary) || 0, cycleDay: ent.cycleDay || 1, isTeacher: false }
-      : { name: tch.name, category: 'معلم عقد ثابت', salary: Number(tch.salary) || 0, cycleDay: tch.cycleDay || 1, isTeacher: true };
+      ? { name: ent.name, category: ent.category, salary: Number(ent.salary) || 0, cycleDay: ent.cycleDay || 1, isTeacher: false, teacherMeta: null }
+      : { name: tch.name, category: tch.type === 'راتب ثابت' ? 'معلم عقد ثابت' : 'معلم ساعات', salary: tch.type === 'راتب ثابت' ? (Number(tch.salary) || 0) : 0, cycleDay: tch.cycleDay || 1, isTeacher: true, teacherMeta: tch };
 
     const cycles = getCyclesForPerson(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.cycleDay);
     const sel = byId('expCycleSelect');
@@ -4221,18 +4507,31 @@
     const key = byId('expCycleSelect').value;
     const cycles = getCyclesForPerson(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.cycleDay);
     const cyc = cycles.list.find(c => c.key === key) || cycles.cur;
-    const st = calcPersonCycleStats(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.salary, cyc, EXP_ACTIVE_PERSON.isTeacher);
+    const st = calcPersonCycleStats(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.salary, cyc, EXP_ACTIVE_PERSON.isTeacher, EXP_ACTIVE_PERSON.teacherMeta);
     window.__CURRENT_EXP_CYCLE_REM = st.remaining;
 
     const badge = byId('expCycleStatusBadge');
     if (badge) {
-      badge.className = 'badge ' + (cyc.closed ? 'bg-secondary' : (st.remaining <= 0 ? 'bg-info text-dark' : 'bg-success'));
-      badge.textContent = cyc.closed ? 'مسكّرة ✓' : (st.remaining <= 0 ? 'مكتمل السداد' : 'مفتوحة');
+      badge.className = 'badge ' + (cyc.closed ? 'bg-secondary' : (st.remaining <= 0 && st.agreed > 0 ? 'bg-info text-dark' : 'bg-success'));
+      badge.textContent = cyc.closed ? 'مسكّرة ✓' : (st.remaining <= 0 && st.agreed > 0 ? 'مكتمل السداد' : 'مفتوحة');
     }
+
+    const baseLine = st.isHourly
+      ? `<div class="d-flex justify-content-between"><span>مستحق الحصص (${st.netSessions} حصة × ${st.rate}$):</span><strong>${st.baseDue.toLocaleString()} $</strong></div>`
+      : `<div class="d-flex justify-content-between"><span>الراتب المتفق (يوم البداية ${EXP_ACTIVE_PERSON.cycleDay}):</span><strong>${st.baseDue.toLocaleString()} $</strong></div>`;
+    const adjLine = (st.bonuses > 0 || st.deductions > 0)
+      ? `<div class="d-flex justify-content-between small text-muted"><span>مكافآت / خصومات الدورة:</span><span><strong class="text-success">+${st.bonuses.toLocaleString()}</strong> / <strong class="text-danger">-${st.deductions.toLocaleString()}</strong> $</span></div>`
+      : '';
+    const rateWarn = (st.isHourly && st.rate === 0)
+      ? `<div class="text-warning-emphasis mt-1" style="font-size:0.75rem;"><i class="fa-solid fa-triangle-exclamation"></i> ملاحظة: أجرة الحصة لهذا المعلم مسجلة (0) في إدارة المعلمين.</div>`
+      : '';
+
     byId('expCycleStats').innerHTML = `
-      <div class="d-flex justify-content-between"><span>الراتب المتفق (يوم البداية ${EXP_ACTIVE_PERSON.cycleDay}):</span><strong>${st.agreed.toLocaleString()} $</strong></div>
+      ${baseLine}
+      ${adjLine}
       <div class="d-flex justify-content-between"><span>المدفوع في الدورة${st.advancesTotal > 0 ? ' (منها سلف ' + st.advancesTotal.toLocaleString() + '$)' : ''}:</span><strong class="text-danger">${st.paidTotal.toLocaleString()} $</strong></div>
-      <div class="d-flex justify-content-between border-top pt-1 mt-1"><span>المتبقي لإغلاق الدورة:</span><strong class="${st.remaining > 0 ? 'text-primary' : 'text-success'}">${st.remaining.toLocaleString()} $</strong></div>`;
+      <div class="d-flex justify-content-between border-top pt-1 mt-1"><span>المتبقي لإغلاق الدورة:</span><strong class="${st.remaining > 0 ? 'text-primary' : 'text-success'}">${st.remaining.toLocaleString()} $</strong></div>
+      ${rateWarn}`;
 
     const isAdmin = CURRENT_USER && CURRENT_USER.role === 'مدير';
     if (byId('expCloseCycleBtn')) byId('expCloseCycleBtn').classList.toggle('d-none', !isAdmin || cyc.closed);
@@ -4242,7 +4541,7 @@
   function fillExpRemaining() {
     if (window.__CURRENT_EXP_CYCLE_REM > 0 && byId('expAmount')) {
       byId('expAmount').value = window.__CURRENT_EXP_CYCLE_REM;
-      if (byId('expCategory') && !byId('expCategory').value) byId('expCategory').value = 'راتب';
+      if (byId('expCategory') && !byId('expCategory').value) byId('expCategory').value = (EXP_ACTIVE_PERSON && EXP_ACTIVE_PERSON.isTeacher && EXP_ACTIVE_PERSON.teacherMeta && EXP_ACTIVE_PERSON.teacherMeta.type !== 'راتب ثابت') ? 'دفعة حصص' : 'راتب';
     }
   }
 
@@ -4252,7 +4551,7 @@
     const cycles = getCyclesForPerson(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.cycleDay);
     const cyc = cycles.list.find(c => c.key === key);
     if (!cyc) return;
-    const st = calcPersonCycleStats(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.salary, cyc, EXP_ACTIVE_PERSON.isTeacher);
+    const st = calcPersonCycleStats(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.salary, cyc, EXP_ACTIVE_PERSON.isTeacher, EXP_ACTIVE_PERSON.teacherMeta);
     doClosePayrollCycle(EXP_ACTIVE_PERSON.name, EXP_ACTIVE_PERSON.category, cyc, st);
   }
 
@@ -4317,9 +4616,10 @@
         <td class="text-danger fw-bold">${r.paidTotal.toLocaleString()} $${r.advancesTotal > 0 ? `<br><small class="text-muted">سلف: ${r.advancesTotal.toLocaleString()}$</small>` : ''}</td>
         <td class="fw-bold ${r.remaining > 0 ? 'text-primary' : 'text-success'}">${r.remaining.toLocaleString()} $</td>
         <td>${stBadge}</td>
-        <td class="text-nowrap no-print">${waBtn}${closeBtn}</td>
+        <td class="text-nowrap no-print"><button type="button" class="btn btn-sm btn-outline-primary me-1" title="قسيمة راتب" onclick="openStaffPayslipIdx(${idx})">🧾</button>${waBtn}${closeBtn}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد بيانات مطابقة</td></tr>';
+    renderStaffAdvances();
   }
 
   function closePayrollRowIdx(idx) {
@@ -4434,7 +4734,7 @@
     return false;
   }
 
-  // التقرير الشهري الشامل — معزول 100% عن المازوت
+  // التقرير الشهري الشامل — فصل مسحوبات المنزل + أرباح وخسائر مراكز التكلفة (معزول عن المازوت)
   function renderMonthlyExecutiveReport() {
     if (!APP_DATA || !byId('monthlyExecReportBody')) return;
     if (!byId('mrMonth').value && APP_DATA.currentMonth) byId('mrMonth').value = APP_DATA.currentMonth;
@@ -4445,43 +4745,70 @@
     const expsM = (APP_DATA.expenses || []).filter(e => String(e.isoDate || '').slice(0, 7) === month);
     const tPaysM = (APP_DATA.teacherPayments || []).filter(t => String(t.isoDate || '').slice(0, 7) === month);
 
-    const sumKg = kgPaysM.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-    const sumSt = stPaysM.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-    const sumTr = trPaysM.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-    const totalInM = sumKg + sumSt + sumTr;
+    // تفصيل الإيرادات حسب مركز التكلفة
+    const kgTransRev = kgPaysM.filter(p => p.payType === 'مواصلات').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const stTransRev = stPaysM.filter(p => p.payType === 'مواصلات').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const sumKgEdu = kgPaysM.filter(p => p.payType !== 'مواصلات').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const sumStEdu = stPaysM.filter(p => p.payType !== 'مواصلات').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    const sumTrAll = trPaysM.reduce((s, p) => s + (Number(p.amount) || 0), 0) + kgTransRev + stTransRev;
+    const totalInM = sumKgEdu + sumStEdu + sumTrAll;
 
+    // تفصيل المصروفات التشغيلية مقابل مسحوبات المنزل
+    const houseDrawM = expsM.filter(e => e.dept === 'المنزل').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const operatingExpsM = expsM.filter(e => e.dept !== 'المنزل');
     const sumTeachersPayM = tPaysM.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-    const deptTotals = {};
-    expsM.forEach(e => { const d = e.dept || 'المؤسسة'; deptTotals[d] = (deptTotals[d] || 0) + (Number(e.amount) || 0); });
-    const sumGeneralExpM = expsM.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-    const totalOutM = sumGeneralExpM + sumTeachersPayM;
-    const netM = totalInM - totalOutM;
+    const transCostM = operatingExpsM.filter(e => e.dept === 'المواصلات').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const kgCostM = operatingExpsM.filter(e => /روضة/.test(String(e.category || '') + ' ' + String(e.notes || '') + ' ' + String(e.name || ''))).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const otherOpExpsM = operatingExpsM.reduce((s, e) => s + (Number(e.amount) || 0), 0) - transCostM - kgCostM;
+    const schoolCostM = otherOpExpsM + sumTeachersPayM;
 
+    const totalOperatingOutM = schoolCostM + kgCostM + transCostM;
+    const operatingProfitM = totalInM - totalOperatingOutM;
+    const netLiquidityAfterHouseM = operatingProfitM - houseDrawM;
+
+    const deptTotals = {};
+    operatingExpsM.forEach(e => { const d = e.dept || 'المؤسسة'; deptTotals[d] = (deptTotals[d] || 0) + (Number(e.amount) || 0); });
     const discountsTotal = [...(APP_DATA.kgStudents || []), ...(APP_DATA.stStudents || [])].filter(s => s.status === 'نشط' && (Number(s.discountAmount) || 0) > 0).reduce((s, st) => s + (Number(st.discountAmount) || 0), 0);
-    const deptRowsHtml = Object.keys(deptTotals).map(d => `<tr><td>صرف — ${d}</td><td class="fw-bold text-danger">${deptTotals[d].toLocaleString()} $</td></tr>`).join('') || '<tr><td colspan="2" class="text-muted text-center">لا توجد مصروفات عامة في هذا الشهر</td></tr>';
+    const deptRowsHtml = Object.keys(deptTotals).map(d => `<tr><td>صرف تشغيلي — ${d}</td><td class="fw-bold text-danger">${deptTotals[d].toLocaleString()} $</td></tr>`).join('') || '<tr><td colspan="2" class="text-muted text-center">لا توجد مصروفات تشغيلية أخرى</td></tr>';
 
     byId('monthlyExecReportBody').innerHTML = `
       <div class="text-center border-bottom pb-2 mb-3">
         <h4 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h4>
-        <div class="small text-muted">التقرير المالي الشهري الشامل ($) — شهر: <strong>${month || '—'}</strong> (وحدة المازوت مستقلة)</div>
+        <div class="small text-muted">التقرير المالي الشهري وقائمة الأرباح والخسائر ($) — شهر: <strong>${month || '—'}</strong> (وحدة المازوت مستقلة)</div>
       </div>
-      <div class="row g-3 mb-3 text-center">
-        <div class="col-4"><div class="border rounded p-2"><small class="text-muted">إجمالي المقبوضات</small><h5 class="fw-bold text-success m-0">${totalInM.toLocaleString()} $</h5></div></div>
-        <div class="col-4"><div class="border rounded p-2"><small class="text-muted">إجمالي المصروفات</small><h5 class="fw-bold text-danger m-0">${totalOutM.toLocaleString()} $</h5></div></div>
-        <div class="col-4"><div class="border rounded p-2"><small class="text-muted">صافي الشهر</small><h5 class="fw-bold m-0 ${netM >= 0 ? 'text-success' : 'text-danger'}">${netM.toLocaleString()} $</h5></div></div>
+      <div class="row g-2 mb-3 text-center">
+        <div class="col-6 col-md-3"><div class="border rounded p-2"><small class="text-muted">إجمالي الإيرادات</small><h5 class="fw-bold text-success m-0">${totalInM.toLocaleString()} $</h5></div></div>
+        <div class="col-6 col-md-3"><div class="border rounded p-2"><small class="text-muted">المصروفات التشغيلية</small><h5 class="fw-bold text-danger m-0">${totalOperatingOutM.toLocaleString()} $</h5></div></div>
+        <div class="col-6 col-md-3"><div class="border rounded p-2 bg-light" style="border-color:var(--accent)!important;"><small class="text-muted fw-bold">صافي أرباح المؤسسة</small><h5 class="fw-bold m-0 ${operatingProfitM >= 0 ? 'text-success' : 'text-danger'}">${operatingProfitM.toLocaleString()} $</h5></div></div>
+        <div class="col-6 col-md-3"><div class="border rounded p-2" style="background:#fffdf7; border-color:var(--gold)!important;"><small class="text-muted">صافي السيولة بعد المنزل (${houseDrawM.toLocaleString()}$)</small><h5 class="fw-bold m-0 ${netLiquidityAfterHouseM >= 0 ? 'text-primary' : 'text-danger'}">${netLiquidityAfterHouseM.toLocaleString()} $</h5></div></div>
       </div>
+
+      <h6 class="fw-bold mb-2" style="color:var(--primary);"><i class="fa-solid fa-layer-group me-1" style="color:var(--accent);"></i> قائمة الأرباح والخسائر حسب مركز التكلفة (القسم)</h6>
+      <div class="table-responsive mb-3">
+        <table class="table table-sm table-bordered text-center align-middle small">
+          <thead class="bg-marmara"><tr><th>مركز التكلفة / القسم</th><th>الإيرادات</th><th>المصروفات المباشرة</th><th>صافي النتيجة</th></tr></thead>
+          <tbody>
+            <tr><td class="fw-bold">المدرسة والطلاب (الأقساط)</td><td class="text-success fw-bold">${sumStEdu.toLocaleString()} $</td><td class="text-danger">${schoolCostM.toLocaleString()} $</td><td class="fw-bold ${(sumStEdu - schoolCostM) >= 0 ? 'text-success' : 'text-danger'}">${(sumStEdu - schoolCostM).toLocaleString()} $</td></tr>
+            <tr><td class="fw-bold">قسم الروضة</td><td class="text-success fw-bold">${sumKgEdu.toLocaleString()} $</td><td class="text-danger">${kgCostM.toLocaleString()} $</td><td class="fw-bold ${(sumKgEdu - kgCostM) >= 0 ? 'text-success' : 'text-danger'}">${(sumKgEdu - kgCostM).toLocaleString()} $</td></tr>
+            <tr><td class="fw-bold">المواصلات والحافلات</td><td class="text-success fw-bold">${sumTrAll.toLocaleString()} $</td><td class="text-danger">${transCostM.toLocaleString()} $</td><td class="fw-bold ${(sumTrAll - transCostM) >= 0 ? 'text-success' : 'text-danger'}">${(sumTrAll - transCostM).toLocaleString()} $</td></tr>
+            <tr class="table-light fw-bold"><td>الإجمالي التشغيلي للمؤسسة (قبل المنزل)</td><td class="text-success">${totalInM.toLocaleString()} $</td><td class="text-danger">${totalOperatingOutM.toLocaleString()} $</td><td class="${operatingProfitM >= 0 ? 'text-success' : 'text-danger'}">${operatingProfitM.toLocaleString()} $</td></tr>
+            <tr style="background:#FFF8E7;"><td class="fw-bold">مسحوبات شخصية (قسم المنزل) — لا تدخل بالأرباح</td><td>—</td><td class="fw-bold text-warning-emphasis">${houseDrawM.toLocaleString()} $</td><td class="fw-bold">صافي السيولة: ${netLiquidityAfterHouseM.toLocaleString()} $</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="row g-3 small">
         <div class="col-md-6">
-          <h6 class="fw-bold">تفصيل المقبوضات (${month})</h6>
+          <h6 class="fw-bold">تفصيل الإيرادات والخصومات (${month})</h6>
           <table class="table table-sm table-bordered">
-            <tr><td>مقبوضات الروضة</td><td class="fw-bold text-success">${sumKg.toLocaleString()} $</td></tr>
-            <tr><td>مقبوضات الطلاب</td><td class="fw-bold text-success">${sumSt.toLocaleString()} $</td></tr>
-            <tr><td>المواصلات الشهرية</td><td class="fw-bold text-success">${sumTr.toLocaleString()} $</td></tr>
-            <tr><td>إجمالي الخصومات الممنوحة</td><td class="fw-bold text-warning">${discountsTotal.toLocaleString()} $</td></tr>
+            <tr><td>أقساط الطلاب</td><td class="fw-bold text-success">${sumStEdu.toLocaleString()} $</td></tr>
+            <tr><td>أقساط الروضة</td><td class="fw-bold text-success">${sumKgEdu.toLocaleString()} $</td></tr>
+            <tr><td>إيرادات المواصلات (شهري + قبض)</td><td class="fw-bold text-success">${sumTrAll.toLocaleString()} $</td></tr>
+            <tr><td>إجمالي الخصومات الممنوحة (سنوي)</td><td class="fw-bold text-warning">${discountsTotal.toLocaleString()} $</td></tr>
           </table>
         </div>
         <div class="col-md-6">
-          <h6 class="fw-bold">تفصيل المصروفات حسب القسم (${month})</h6>
+          <h6 class="fw-bold">تفصيل المصروفات التشغيلية (${month})</h6>
           <table class="table table-sm table-bordered">
             ${deptRowsHtml}
             <tr><td>دفعات المعلمين</td><td class="fw-bold text-danger">${sumTeachersPayM.toLocaleString()} $</td></tr>
@@ -5121,6 +5448,324 @@
       if (res && res.success) refreshData();
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
       .resetDismissedHealthAlerts(TOKEN);
+  }
+
+
+  // =========================================================
+  // --- تعدد العملات + ضغط صور الفواتير + القبض العائلي + السلف المقسطة + قسيمة الراتب + إعدادات واتساب + إقفال السنة ---
+  // =========================================================
+  function onFxCurrencyChange(prefix) {
+    const cur = byId(prefix + 'OrigCur') ? byId(prefix + 'OrigCur').value : '$';
+    const isFx = cur !== '$';
+    if (byId(prefix + 'OrigAmtWrap')) byId(prefix + 'OrigAmtWrap').classList.toggle('d-none', !isFx);
+    if (byId(prefix + 'FxRateWrap')) byId(prefix + 'FxRateWrap').classList.toggle('d-none', !isFx);
+    if (isFx && byId(prefix + 'FxRate') && !byId(prefix + 'FxRate').value) {
+      const saved = safeStorage.get('marmara_fx_' + cur, cur === 'ل.ت' ? '36' : '12000');
+      byId(prefix + 'FxRate').value = saved;
+    }
+    if (isFx) calcFxToUsd(prefix);
+  }
+
+  function calcFxToUsd(prefix) {
+    const cur = byId(prefix + 'OrigCur') ? byId(prefix + 'OrigCur').value : '$';
+    const orig = parseFloat(byId(prefix + 'OrigAmt') ? byId(prefix + 'OrigAmt').value : 0) || 0;
+    const rate = parseFloat(byId(prefix + 'FxRate') ? byId(prefix + 'FxRate').value : 0) || 0;
+    if (rate > 0) safeStorage.set('marmara_fx_' + cur, String(rate));
+    if (orig > 0 && rate > 0) {
+      const usd = Math.round((orig / rate) * 100) / 100;
+      const targetId = prefix === 'ep' ? 'epAmount' : 'expAmount';
+      if (byId(targetId)) byId(targetId).value = usd;
+    }
+  }
+
+  function compressImageFile(file, maxW, quality, cb) {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => cb(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // --- القبض العائلي للأخوة ---
+  let FAMILY_PAY_ITEMS = [];
+  function switchEduPayMode(mode) {
+    const isFam = mode === 'family';
+    if (byId('eduPayForm')) byId('eduPayForm').classList.toggle('d-none', isFam);
+    if (byId('familyPayForm')) byId('familyPayForm').classList.toggle('d-none', !isFam);
+    if (byId('epModeSingleBtn')) byId('epModeSingleBtn').className = isFam ? 'btn btn-outline-primary' : 'btn btn-marmara';
+    if (byId('epModeFamilyBtn')) byId('epModeFamilyBtn').className = isFam ? 'btn btn-marmara' : 'btn btn-outline-primary';
+    if (isFam) {
+      if (byId('fpDate') && APP_DATA) byId('fpDate').value = APP_DATA.today;
+      if (byId('fpPeriod') && APP_DATA) byId('fpPeriod').value = APP_DATA.currentMonth;
+      renderFamilyItemsBox();
+    }
+  }
+
+  function filterFamilyAc() {
+    const q = byId('fpSearch').value.trim().toLowerCase(), lst = byId('fpAcList');
+    if (q.length < 2) { lst.classList.add('d-none'); return; }
+    const matches = getEduList().filter(s => s.status === 'نشط' && (s.name.toLowerCase().includes(q) || String(s.whatsapp || '').includes(q))).slice(0, 12);
+    if (!matches.length) { lst.classList.add('d-none'); return; }
+    lst.innerHTML = matches.map(s => `<div class="ac-item" onclick="addStudentToFamilyPay(${s.row})"><strong>${s.name}</strong> <small class="text-muted">(${s.grade}) ${s.whatsapp ? '— ' + s.whatsapp : ''}</small></div>`).join('');
+    lst.classList.remove('d-none');
+  }
+
+  function addStudentToFamilyPay(row) {
+    const st = getEduList().find(s => s.row === row);
+    if (!st) return;
+    byId('fpSearch').value = ''; byId('fpAcList').classList.add('d-none');
+    const period = byId('fpPeriod').value || (APP_DATA ? APP_DATA.currentMonth : '');
+    const addOne = (x) => {
+      if (FAMILY_PAY_ITEMS.some(it => it.student === x.name)) return;
+      const bal = calcStudentBalance(x, period);
+      FAMILY_PAY_ITEMS.push({ row: x.row, student: x.name, grade: x.grade, whatsapp: x.whatsapp, payType: 'قسط دراسي', amount: bal.totalRem > 0 ? bal.totalRem : 0, rem: bal.totalRem });
+    };
+    addOne(st);
+    const wa = String(st.whatsapp || '').replace(/[^0-9]/g, '');
+    if (wa.length >= 7) {
+      const siblings = getEduList().filter(x => x.status === 'نشط' && x.row !== st.row && String(x.whatsapp || '').replace(/[^0-9]/g, '') === wa);
+      if (siblings.length > 0 && confirm(`تم العثور على (${siblings.length}) إخوة بنفس رقم الواتساب (${siblings.map(x => x.name).join('، ')}).\nهل تريد إضافتهم تلقائياً لنفس الإيصال العائلي؟`)) {
+        siblings.forEach(addOne);
+      }
+    }
+    renderFamilyItemsBox();
+  }
+
+  function renderFamilyItemsBox() {
+    const box = byId('fpItemsBox'); if (!box) return;
+    if (!FAMILY_PAY_ITEMS.length) {
+      box.innerHTML = '<div class="text-center text-muted small py-2 border rounded">لم تتم إضافة طلاب بعد.</div>';
+      if (byId('fpTotalDisplay')) byId('fpTotalDisplay').textContent = '0 $';
+      return;
+    }
+    box.innerHTML = FAMILY_PAY_ITEMS.map((it, idx) => `
+      <div class="d-flex flex-wrap align-items-center gap-2 p-2 border rounded mb-1 bg-white">
+        <div class="flex-grow-1"><strong class="small">${it.student}</strong> <span class="badge bg-light text-dark border">${it.grade}</span> <small class="text-danger">(متبقي: ${it.rem}$)</small></div>
+        <select class="form-select form-select-sm" style="width:120px;" onchange="FAMILY_PAY_ITEMS[${idx}].payType=this.value">
+          <option value="قسط دراسي" ${it.payType === 'قسط دراسي' ? 'selected' : ''}>قسط دراسي</option>
+          <option value="مواصلات" ${it.payType === 'مواصلات' ? 'selected' : ''}>مواصلات</option>
+          <option value="قسط ومواصلات" ${it.payType === 'قسط ومواصلات' ? 'selected' : ''}>قسط ومواصلات</option>
+        </select>
+        <input type="number" class="form-control form-control-sm text-center fw-bold" style="width:90px;" min="0" step="any" value="${it.amount}" oninput="FAMILY_PAY_ITEMS[${idx}].amount=Number(this.value)||0;updateFamilyTotal()">
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="FAMILY_PAY_ITEMS.splice(${idx},1);renderFamilyItemsBox()">✕</button>
+      </div>`).join('');
+    updateFamilyTotal();
+  }
+
+  function updateFamilyTotal() {
+    const tot = FAMILY_PAY_ITEMS.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+    if (byId('fpTotalDisplay')) byId('fpTotalDisplay').textContent = tot.toLocaleString() + ' $';
+  }
+
+  function submitFamilyPay(e) {
+    if (e) e.preventDefault();
+    const valid = FAMILY_PAY_ITEMS.filter(it => (Number(it.amount) || 0) > 0);
+    if (!valid.length) return showAlert('أضف طالباً واحداً على الأقل بمبلغ أكبر من صفر.', true);
+    const payload = { date: byId('fpDate').value, period: byId('fpPeriod').value, method: byId('fpMethod').value, notes: byId('fpNotes').value, items: valid };
+    IN_FLIGHT_SAVE = true; showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      IN_FLIGHT_SAVE = false; showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) {
+        const waPhone = (valid.find(x => x.whatsapp) || {}).whatsapp || '';
+        const rowsHtml = valid.map(it => `<tr><td>${it.student} (${it.grade})</td><td>${it.payType}</td><td class="fw-bold text-success">${Number(it.amount).toLocaleString()} $</td></tr>`).join('');
+        byId('receiptBody').innerHTML = `
+          <div class="text-center border-bottom pb-2 mb-3">
+            <h5 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h5>
+            <div class="small text-muted">إيصال قبض عائلي موحّد — رقم: <strong>${res.receiptNo}</strong></div>
+          </div>
+          <div class="small mb-2"><strong>التاريخ:</strong> ${payload.date} | <strong>الفترة:</strong> ${payload.period} | <strong>الطريقة:</strong> ${payload.method}</div>
+          <table class="table table-sm table-bordered small"><thead><tr><th>الطالب</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr class="table-light fw-bold"><td colspan="2">الإجمالي المقبوض</td><td class="text-success">${Number(res.totalAmount).toLocaleString()} $</td></tr></tfoot></table>`;
+        byId('receiptWaBtn').onclick = () => {
+          const lines = valid.map(it => `• ${it.student} (${it.payType}): ${Number(it.amount).toLocaleString()}$`).join('\n');
+          openWhatsAppUrl(waPhone, `مؤسسة مرمرة التعليمية\nإيصال قبض عائلي رقم: ${res.receiptNo}\nالتاريخ: ${payload.date}\n${lines}\nالإجمالي المقبوض: ${Number(res.totalAmount).toLocaleString()}$ (${payload.method})\nشكراً لتعاونكم.`);
+        };
+        new bootstrap.Modal(byId('receiptModal')).show();
+        FAMILY_PAY_ITEMS = [];
+        renderFamilyItemsBox();
+        refreshData();
+      }
+    }).withFailureHandler(err => { IN_FLIGHT_SAVE = false; showLoader(false); showAlert(err.message, true); }).addFamilyPayment(TOKEN, EDU_SEC, payload);
+    return false;
+  }
+
+  // --- السلف المقسطة ---
+  function renderStaffAdvances() {
+    const tbody = byId('advancesTableBody');
+    if (!tbody || !APP_DATA) return;
+    const dl = byId('advPeopleDatalist');
+    if (dl) {
+      const names = [...new Set([...arrOf(APP_DATA.entities).map(e => e.name), ...arrOf(APP_DATA.teachers).map(t => t.name)])];
+      dl.innerHTML = names.map(n => `<option value="${escAttr(n)}">`).join('');
+    }
+    const isAdmin = CURRENT_USER && CURRENT_USER.role === 'مدير';
+    const list = arrOf(APP_DATA.staffAdvances);
+    tbody.innerHTML = list.map(a => {
+      const payBtn = a.status !== 'مسددة'
+        ? `<button type="button" class="btn btn-sm btn-outline-success me-1" onclick="payAdvanceInstallment(${a.row}, '${escAttr(a.name)}', ${a.installmentAmt}, ${a.remaining})">تسديد قسط</button>`
+        : '';
+      const delBtn = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeStaffAdvance(${a.row}, '${escAttr(a.name)}')">🗑️</button>` : '';
+      return `<tr>
+        <td><span class="badge bg-light text-dark border">${a.id}</span></td>
+        <td class="fw-bold">${a.name}<br><small class="text-muted">${a.date}</small></td>
+        <td>${a.total.toLocaleString()} $</td>
+        <td>${a.installmentAmt.toLocaleString()}$ × ${a.installments}</td>
+        <td class="text-success">${a.paid.toLocaleString()} $</td>
+        <td class="fw-bold text-danger">${a.remaining.toLocaleString()} $</td>
+        <td><span class="badge ${a.status === 'مسددة' ? 'bg-success' : 'bg-warning text-dark'}">${a.status}</span></td>
+        <td class="text-nowrap no-print">${payBtn}${delBtn}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد سلف مقسطة مسجلة</td></tr>';
+  }
+
+  function submitStaffAdvance(e) {
+    if (e) e.preventDefault();
+    const payload = {
+      date: byId('advDate').value, name: byId('advName').value, category: byId('advCat').value,
+      total: byId('advTotal').value, installments: byId('advInsts').value, method: byId('advMethod').value,
+      notes: byId('advNotes').value, postAsExpense: byId('advPostExp').checked
+    };
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) { byId('advanceForm').reset(); syncTodayDates(false); refreshData(); }
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).addStaffAdvance(TOKEN, payload);
+    return false;
+  }
+
+  function payAdvanceInstallment(row, name, defaultAmt, maxRem) {
+    const val = prompt(`تسديد قسط من سلفة (${name})\nالمتبقي: ${maxRem}$\nأدخل مبلغ الاستقطاع:`, String(Math.min(defaultAmt, maxRem)));
+    if (val === null) return;
+    const amt = parseFloat(val) || 0;
+    if (amt <= 0) return showAlert('أدخل مبلغاً صحيحاً.', true);
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) refreshData();
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).payStaffAdvanceInstallment(TOKEN, row, amt);
+  }
+
+  function removeStaffAdvance(row, name) {
+    if (!confirm(`حذف سجل السلفة المقسطة لـ (${name})؟`)) return;
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) refreshData();
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).deleteStaffAdvance(TOKEN, row);
+  }
+
+  // --- قسيمة الراتب الرسمية (Payslip) ---
+  function showPayslipModal(info) {
+    const activeAdv = arrOf(APP_DATA && APP_DATA.staffAdvances).filter(a => a.name === info.name && a.status !== 'مسددة').reduce((s, a) => s + (Number(a.remaining) || 0), 0);
+    byId('payslipBody').innerHTML = `
+      <div class="border rounded p-3">
+        <div class="text-center border-bottom pb-2 mb-3">
+          <h5 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h5>
+          <div class="small text-muted">قسيمة راتب ومستحقات رسمية — ${info.periodLabel}</div>
+        </div>
+        <div class="row g-2 small mb-3">
+          <div class="col-6"><strong>الاسم:</strong> ${info.name}</div>
+          <div class="col-6"><strong>الصفة / الفئة:</strong> ${info.roleLabel}</div>
+          <div class="col-6"><strong>تاريخ الإصدار:</strong> ${APP_DATA ? APP_DATA.today : ''}</div>
+          <div class="col-6"><strong>رصيد السلف المتبقية:</strong> <span class="text-danger fw-bold">${activeAdv.toLocaleString()} $</span></div>
+        </div>
+        <table class="table table-sm table-bordered small mb-3">
+          <thead class="table-light"><tr><th>البيان</th><th class="text-center">القيمة ($)</th></tr></thead>
+          <tbody>
+            <tr><td>الراتب الأساسي / مستحق الحصص</td><td class="text-center fw-bold">${Number(info.base).toLocaleString()} $</td></tr>
+            <tr><td>المكافآت / الإضافي</td><td class="text-center text-success">${Number(info.bonuses || 0).toLocaleString()} $</td></tr>
+            <tr><td>الخصومات</td><td class="text-center text-danger">${Number(info.deductions || 0).toLocaleString()} $</td></tr>
+            <tr><td>المقبوض / السلف المستلمة خلال الفترة</td><td class="text-center text-danger">${Number(info.paid).toLocaleString()} $</td></tr>
+            <tr class="table-light fw-bold"><td>صافي المتبقي للدفع</td><td class="text-center fs-6 ${info.remaining >= 0 ? 'text-primary' : 'text-danger'}">${Number(info.remaining).toLocaleString()} $</td></tr>
+          </tbody>
+        </table>
+        <div class="row text-center small mt-4 pt-2">
+          <div class="col-4">توقيع المحاسب<br><br>....................</div>
+          <div class="col-4">توقيع المستلم<br><br>....................</div>
+          <div class="col-4">اعتماد المدير<br><br>....................</div>
+        </div>
+      </div>`;
+    byId('payslipWaBtn').onclick = () => {
+      const msg = `مؤسسة مرمرة التعليمية\nقسيمة راتب (${info.periodLabel})\nالاسم: ${info.name} (${info.roleLabel})\nالمستحق الأساسي: ${Number(info.base).toLocaleString()}$\nالمقبوض/السلف: ${Number(info.paid).toLocaleString()}$\nصافي المتبقي: ${Number(info.remaining).toLocaleString()}$`;
+      openWhatsAppUrl(info.phone || '', msg);
+    };
+    bootstrap.Modal.getOrCreateInstance(byId('payslipModal')).show();
+  }
+
+  function openStaffPayslipIdx(idx) {
+    const r = (window.__PAYROLL_ROWS || [])[idx];
+    if (!r) return;
+    showPayslipModal({ name: r.name, roleLabel: r.category, periodLabel: r.cyc.label, base: r.agreed, bonuses: 0, deductions: 0, paid: r.paidTotal, remaining: r.remaining, phone: r.phone || '' });
+  }
+
+  function openTeacherPayslip(name) {
+    const f = arrOf(APP_DATA && APP_DATA.financials).find(x => x.name === name);
+    if (!f) return;
+    showPayslipModal({ name: f.name, roleLabel: 'معلم (' + f.type + ')', periodLabel: 'كشف تراكمي حتى ' + (APP_DATA ? APP_DATA.today : ''), base: f.baseDue, bonuses: f.bonuses, deductions: f.deductions, paid: f.paid, remaining: f.remaining, phone: '' });
+  }
+
+  // --- إعدادات قالب واتساب وشام كاش وبداية العام ---
+  function buildUnpaidWaMessage(st, rem, period) {
+    const cfg = (APP_DATA && APP_DATA.appSettings) || {};
+    let tpl = cfg.waTemplate || 'السلام عليكم، نود تذكيركم بالقسط المستحق للطالب ({الاسم} - {الصف}) والمبلغ المتبقي هو: {المتبقي}$ عن فترة {الفترة}.\nمؤسسة مرمرة التعليمية.';
+    tpl = tpl.replace(/\{الاسم\}/g, st.name).replace(/\{الصف\}/g, st.grade).replace(/\{المتبقي\}/g, rem.toLocaleString()).replace(/\{الفترة\}/g, period || '');
+    if (cfg.shamCashCode) {
+      tpl += `\n💳 شام كاش (${cfg.shamCashName || 'مؤسسة مرمرة'}): ${cfg.shamCashCode}`;
+    }
+    return tpl;
+  }
+
+  function openWaSettingsModal() {
+    const cfg = (APP_DATA && APP_DATA.appSettings) || {};
+    byId('setAcadStart').value = cfg.academicStartMonth || '2026-09';
+    byId('setShamName').value = cfg.shamCashName || 'مؤسسة مرمرة التعليمية';
+    byId('setShamCode').value = cfg.shamCashCode || '';
+    byId('setWaTpl').value = cfg.waTemplate || 'السلام عليكم، نود تذكيركم بالقسط المستحق للطالب ({الاسم} - {الصف}) والمبلغ المتبقي هو: {المتبقي}$ عن فترة {الفترة}.\nيمكنكم السداد نقداً أو عبر شام كاش.\nمؤسسة مرمرة التعليمية.';
+    bootstrap.Modal.getOrCreateInstance(byId('waSettingsModal')).show();
+  }
+
+  function submitAppSettings(e) {
+    if (e) e.preventDefault();
+    const payload = {
+      academicStartMonth: byId('setAcadStart').value,
+      shamCashName: byId('setShamName').value,
+      shamCashCode: byId('setShamCode').value,
+      waTemplate: byId('setWaTpl').value
+    };
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) {
+        APP_DATA.appSettings = res.settings;
+        const m = bootstrap.Modal.getInstance(byId('waSettingsModal')); if (m) m.hide();
+        rerenderActiveViews();
+      }
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).saveAppSettings(TOKEN, payload);
+    return false;
+  }
+
+  // --- إقفال السنة الدراسية وترحيل الذمم ---
+  function runCloseAcademicYear() {
+    const yr = byId('closeYearLabel') ? byId('closeYearLabel').value.trim() : '2026-2027';
+    const promote = byId('closeYearPromote') ? byId('closeYearPromote').checked : false;
+    const typed = prompt(`تحذير هام: أنت على وشك إقفال السنة الدراسية (${yr}) وأرشفة الذمم المتبقية في Drive وورقة الأرشيف${promote ? ' مع ترفيع جميع الطلاب النشطين للصف الأعلى' : ''}.\n\nاكتب كلمة (تأكيد) للمتابعة:`);
+    if (typed !== 'تأكيد') return showAlert('تم إلغاء عملية إقفال السنة الدراسية.', true);
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false);
+      if (byId('migResultBox')) { byId('migResultBox').textContent = res.message; byId('migResultBox').classList.remove('d-none'); }
+      showAlert(res.message, !res.success);
+      if (res && res.success) refreshData();
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).closeAcademicYear(TOKEN, { yearLabel: yr, promoteStudents: promote });
   }
 
 </script>
