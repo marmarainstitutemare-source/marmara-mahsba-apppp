@@ -1731,6 +1731,7 @@
       financialSummary: d.financialSummary || null,
       obligationsSummary: d.obligationsSummary || null,
       healthAlerts: arrOf(d.healthAlerts),
+      dismissedAlertsCount: Number(d.dismissedAlertsCount || 0),
       lastBackupAt: String(d.lastBackupAt || '')
     };
   }
@@ -3024,10 +3025,11 @@
             </div>`;
           const hBox = byId('dashHealthAlertsBox');
           const alerts = arrOf(APP_DATA.healthAlerts);
+          const disCnt = Number(APP_DATA.dismissedAlertsCount || 0);
           if (hBox) {
-            if (alerts.length > 0) {
+            if (alerts.length > 0 || disCnt > 0) {
               hBox.classList.remove('d-none');
-              hBox.innerHTML = `<div class="p-2 rounded border bg-light small"><div class="fw-bold mb-1" style="color:var(--primary);"><i class="fa-solid fa-stethoscope" style="color:var(--accent);"></i> كاشف الأخطاء والتدقيق التلقائي:</div>${alerts.map(a => `<div class="text-${a.level === 'danger' ? 'danger' : (a.level === 'warning' ? 'warning-emphasis' : 'primary')}">• <strong>${a.title}:</strong> ${a.desc}</div>`).join('')}</div>`;
+              hBox.innerHTML = renderHealthAlertsHtml(alerts, disCnt);
             } else {
               hBox.classList.add('d-none');
             }
@@ -5016,6 +5018,111 @@
   }
 
   const dRenderFuelManagerReport = debounce(renderFuelManagerReport, 150);
+
+  // =========================================================
+  // --- إدارة تنبيهات كاشف الأخطاء (تم التدقيق / تجاهل) ---
+  // =========================================================
+  const HEALTH_EXPANDED = {};
+
+  function renderHealthAlertsHtml(alerts, dismissedCount) {
+    const groupsHtml = alerts.map((a, gIdx) => {
+      const colorCls = a.level === 'danger' ? 'text-danger' : (a.level === 'warning' ? 'text-warning-emphasis' : 'text-primary');
+      const items = arrOf(a.items);
+      if (!items.length && a.desc) {
+        return `<div class="${colorCls} mb-1">• <strong>${a.title}:</strong> ${a.desc}</div>`;
+      }
+      const isExpanded = !!HEALTH_EXPANDED[a.groupKey || gIdx];
+      const limit = isExpanded ? items.length : 5;
+      const shown = items.slice(0, limit);
+      const moreBtn = items.length > 5
+        ? `<button type="button" class="btn btn-link btn-sm p-0 text-decoration-none ms-2" style="font-size:0.78rem;" onclick="toggleHealthAlertExpand('${escAttr(a.groupKey || gIdx)}')">${isExpanded ? 'عرض أقل ▴' : 'عرض الكل (' + items.length + ') ▾'}</button>`
+        : '';
+      const groupDoneBtn = items.length > 1
+        ? `<button type="button" class="btn btn-outline-success py-0 px-2" style="font-size:0.72rem;" onclick="dismissGroupHealthAlerts(${gIdx})"><i class="fa-solid fa-check-double"></i> تم تدقيق الكل</button>`
+        : '';
+      const rowsHtml = shown.map(it => `
+        <div class="d-flex justify-content-between align-items-center gap-2 py-1 border-bottom border-light-subtle">
+          <span class="${colorCls}" style="font-size:0.82rem;">• ${it.label}</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 text-nowrap" style="font-size:0.72rem;" title="تأكيد أنه ليس خطأ وإخفاؤه" onclick="dismissSingleHealthAlert('${escAttr(it.id)}', '${escAttr(it.label)}')">✓ تم التدقيق</button>
+        </div>`).join('');
+      return `
+        <div class="mb-2 pb-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+            <strong class="${colorCls}">${a.title}</strong>
+            <div class="d-flex align-items-center gap-1">${moreBtn}${groupDoneBtn}</div>
+          </div>
+          <div class="ps-2">${rowsHtml}</div>
+        </div>`;
+    }).join('');
+
+    const emptyMsg = !alerts.length
+      ? '<div class="text-success small"><i class="fa-solid fa-circle-check"></i> لا توجد أخطاء أو تنبيهات غير مدققة حالياً.</div>'
+      : '';
+    const resetFooter = dismissedCount > 0
+      ? `<div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top text-muted" style="font-size:0.76rem;">
+           <span>تم تدقيق وإخفاء (${dismissedCount}) تنبيه سابقاً.</span>
+           <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size:0.76rem;" onclick="resetAllDismissedHealthAlerts()">إعادة إظهار الكل</button>
+         </div>`
+      : '';
+
+    return `<div class="p-2 rounded border bg-light small">
+      <div class="fw-bold mb-2" style="color:var(--primary);"><i class="fa-solid fa-stethoscope" style="color:var(--accent);"></i> كاشف الأخطاء والتدقيق التلقائي:</div>
+      ${groupsHtml}${emptyMsg}${resetFooter}
+    </div>`;
+  }
+
+  function toggleHealthAlertExpand(key) {
+    HEALTH_EXPANDED[key] = !HEALTH_EXPANDED[key];
+    const hBox = byId('dashHealthAlertsBox');
+    if (hBox && APP_DATA) hBox.innerHTML = renderHealthAlertsHtml(arrOf(APP_DATA.healthAlerts), Number(APP_DATA.dismissedAlertsCount || 0));
+  }
+
+  function dismissSingleHealthAlert(alertId, label) {
+    if (!confirm(`تأكيد أنك دقّقت هذا البند وأنه صحيح وليس خطأ؟\n\n(${label})\n\nسيختفي من كاشف الأخطاء على جميع الأجهزة.`)) return;
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false);
+      showAlert(res.message, !res.success);
+      if (res && res.success) {
+        APP_DATA.healthAlerts = arrOf(APP_DATA.healthAlerts).map(g => {
+          const rem = arrOf(g.items).filter(it => it.id !== alertId);
+          return { ...g, items: rem, title: g.title.replace(/\(\d+\)/, `(${rem.length})`) };
+        }).filter(g => arrOf(g.items).length > 0);
+        APP_DATA.dismissedAlertsCount = res.dismissedCount || ((APP_DATA.dismissedAlertsCount || 0) + 1);
+        rerenderActiveViews();
+      }
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
+      .dismissHealthAlert(TOKEN, [alertId], label);
+  }
+
+  function dismissGroupHealthAlerts(gIdx) {
+    const g = arrOf(APP_DATA && APP_DATA.healthAlerts)[gIdx];
+    if (!g || !arrOf(g.items).length) return;
+    const ids = g.items.map(it => it.id);
+    if (!confirm(`تأكيد أنك دقّقت جميع عناصر (${g.title}) وأنها سليمة؟\nسيتم إخفاء هذه المجموعة بالكامل من كاشف الأخطاء.`)) return;
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false);
+      showAlert(res.message, !res.success);
+      if (res && res.success) {
+        APP_DATA.healthAlerts = arrOf(APP_DATA.healthAlerts).filter((_, idx) => idx !== gIdx);
+        APP_DATA.dismissedAlertsCount = res.dismissedCount || ((APP_DATA.dismissedAlertsCount || 0) + ids.length);
+        rerenderActiveViews();
+      }
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
+      .dismissHealthAlert(TOKEN, ids, g.title);
+  }
+
+  function resetAllDismissedHealthAlerts() {
+    if (!confirm('إعادة إظهار جميع التنبيهات التي تم إخفاؤها سابقاً لإعادة مراجعتها؟')) return;
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) refreshData();
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
+      .resetDismissedHealthAlerts(TOKEN);
+  }
+
 </script>
 </body>
 </html>
