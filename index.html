@@ -1419,7 +1419,7 @@
       <div id="tab-edu-unpaid" class="tab-section d-none">
         <div class="card p-3 mb-3">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h5 class="fw-bold m-0" id="unpaidTitle">المتخلفون عن الدفع</h5>
+            <div><h5 class="fw-bold m-0" id="unpaidTitle">المتخلفون عن الدفع</h5><small class="text-muted"><i class="fa-solid fa-circle-info me-1" style="color:var(--accent);"></i>لنظام القسط الشهري يعرض هذا الكشف متبقي الشهر المحدد أعلاه، بينما تعرض لوحة «ما لي وما عليّ» الإجمالي التراكمي منذ بداية العام.</small></div>
             <div class="d-flex flex-wrap gap-1 no-print">
               <button type="button" id="waSettingsBtn" class="btn btn-sm btn-outline-primary" onclick="openWaSettingsModal()"><i class="fa-solid fa-gear"></i> قالب واتساب وشام كاش</button>
               <button type="button" class="btn btn-sm btn-marmara" onclick="openClassExportModal(EDU_SEC)"><i class="fa-solid fa-file-excel"></i> كشف صف (مسدد/غير مسدد)</button>
@@ -3481,22 +3481,22 @@
         <div class="small text-muted">كشف حساب طالب (${sec === 'kg' ? 'قسم الروضة' : 'قسم الطلاب'})</div>
       </div>
       <div class="row g-2 mb-3 small">
-        <div class="col-6"><strong>الاسم:</strong> ${st.name}</div>
-        <div class="col-6"><strong>الصف:</strong> ${st.grade}</div>
-        <div class="col-6"><strong>نظام القسط:</strong> ${st.tuitionType} (${bal.rawTuition.toLocaleString()})</div>
-        <div class="col-6"><strong>الخصم:</strong> ${st.discountType || 'بدون خصم'} (${bal.discount.toLocaleString()})</div>
-        <div class="col-6"><strong>المواصلات:</strong> ${st.transport === 'يوجد مواصلات' ? bal.transDue.toLocaleString() + ' (' + st.transportType + ')' : 'لا يوجد'}</div>
-        <div class="col-6"><strong>الحالة:</strong> ${st.status}</div>
+        <div class="col-6"><strong>الاسم:</strong> ${escHtml(st.name)}</div>
+        <div class="col-6"><strong>الصف:</strong> ${escHtml(st.grade)}</div>
+        <div class="col-6"><strong>نظام القسط:</strong> ${escHtml(st.tuitionType)} (${bal.rawTuition.toLocaleString()})</div>
+        <div class="col-6"><strong>الخصم:</strong> ${escHtml(st.discountType || 'بدون خصم')} (${bal.discount.toLocaleString()})</div>
+        <div class="col-6"><strong>المواصلات:</strong> ${st.transport === 'يوجد مواصلات' ? bal.transDue.toLocaleString() + ' (' + escHtml(st.transportType) + ')' : 'لا يوجد'}</div>
+        <div class="col-6"><strong>الحالة:</strong> ${escHtml(st.status)}</div>
       </div>
       <div class="row text-center g-2 mb-3">
         <div class="col-4"><div class="border rounded p-2"><small>صافي المستحق</small><div class="fw-bold">${(bal.tuitionDue + bal.transDue).toLocaleString()}</div></div></div>
         <div class="col-4"><div class="border rounded p-2"><small>المدفوع</small><div class="fw-bold text-success">${totalAllPaid.toLocaleString()}</div></div></div>
-        <div class="col-4"><div class="border rounded p-2"><small>المتبقي (${period})</small><div class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</div></div></div>
+        <div class="col-4"><div class="border rounded p-2"><small>المتبقي (${escHtml(period)})</small><div class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</div></div></div>
       </div>
       <h6 class="fw-bold small">سجل الدفعات السابقة:</h6>
       <table class="table table-sm table-bordered small">
         <thead class="table-light"><tr><th>التاريخ</th><th>النوع</th><th>الفترة</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th></tr></thead>
-        <tbody>${pays.map(p => `<tr><td>${p.date}</td><td>${p.payType}</td><td>${p.period}</td><td class="fw-bold">${p.amount.toLocaleString()}</td><td>${p.method}</td><td>${p.notes}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد دفعات مسجلة</td></tr>'}</tbody>
+        <tbody>${pays.map(p => `<tr><td>${escHtml(p.date)}</td><td>${escHtml(p.payType)}</td><td>${escHtml(p.period)}</td><td class="fw-bold">${p.amount.toLocaleString()}</td><td>${escHtml(p.method)}</td><td>${escHtml(p.notes)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد دفعات مسجلة</td></tr>'}</tbody>
       </table>`;
 
     const waBtn = byId('stStmtWaBtn');
@@ -3514,15 +3514,15 @@
     byId('receiptBody').innerHTML = `
       <div class="text-center border-bottom pb-2 mb-3">
         <h5 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h5>
-        <div class="small text-muted">إيصال قبض مالي — رقم: <strong>${receiptNo || '—'}</strong></div>
+        <div class="small text-muted">إيصال قبض مالي — رقم: <strong>${escHtml(receiptNo || '—')}</strong></div>
       </div>
       <table class="table table-sm table-borderless small mb-2">
-        <tr><td class="text-muted">التاريخ:</td><td class="fw-bold">${payload.date}</td></tr>
-        <tr><td class="text-muted">اسم الطالب:</td><td class="fw-bold">${payload.student} ${st ? '(' + st.grade + ')' : ''}</td></tr>
-        <tr><td class="text-muted">نوع الدفعة:</td><td>${payload.payType} (${payload.period})</td></tr>
-        <tr><td class="text-muted">المبلغ المقبوض:</td><td class="fw-bold text-success fs-6">${Number(payload.amount).toLocaleString()} (${payload.method})</td></tr>
+        <tr><td class="text-muted">التاريخ:</td><td class="fw-bold">${escHtml(payload.date)}</td></tr>
+        <tr><td class="text-muted">اسم الطالب:</td><td class="fw-bold">${escHtml(payload.student)} ${st ? '(' + escHtml(st.grade) + ')' : ''}</td></tr>
+        <tr><td class="text-muted">نوع الدفعة:</td><td>${escHtml(payload.payType)} (${escHtml(payload.period)})</td></tr>
+        <tr><td class="text-muted">المبلغ المقبوض:</td><td class="fw-bold text-success fs-6">${Number(payload.amount).toLocaleString()} (${escHtml(payload.method)})</td></tr>
         <tr><td class="text-muted">المتبقي بعد الدفعة:</td><td class="fw-bold text-danger">${remAfter.toLocaleString()}</td></tr>
-        <tr><td class="text-muted">المستلم:</td><td>${CURRENT_USER ? CURRENT_USER.fullName : ''}</td></tr>
+        <tr><td class="text-muted">المستلم:</td><td>${escHtml(CURRENT_USER ? CURRENT_USER.fullName : '')}</td></tr>
       </table>`;
 
     const cleanPhone = st ? String(st.whatsapp || '').replace(/[^0-9]/g, '').replace(/^00/, '') : '';
@@ -3691,6 +3691,7 @@
             if (idx >= 0) arr[idx] = res.record; else arr.push(res.record);
           }
           resetEduForm(); rerenderActiveViews();
+          if (res.cascaded > 0) refreshData(true);
         }
       }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).saveStudent(TOKEN, EDU_SEC, p);
     };
@@ -4364,7 +4365,7 @@
 
       if (tBalCol) tBalCol.classList.toggle('d-none', !canTeacherFin);
       if (canTeacherFin && byId('dashTableBody')) {
-        byId('dashTableBody').innerHTML = f.map(r => `<tr><td class="fw-bold">${r.name}</td><td>${r.type}</td><td>${(r.baseDue + r.bonuses - r.deductions).toLocaleString()}</td><td class="text-success">${r.paid.toLocaleString()}</td><td class="fw-bold ${r.remaining < 0 ? 'text-warning-emphasis' : 'text-danger'}">${r.remaining.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">لا توجد بيانات</td></tr>';
+        byId('dashTableBody').innerHTML = f.map(r => `<tr><td class="fw-bold">${escHtml(r.name)}</td><td>${escHtml(r.type)}</td><td>${(r.baseDue + r.bonuses - r.deductions).toLocaleString()}</td><td class="text-success">${r.paid.toLocaleString()}</td><td class="fw-bold ${r.remaining < 0 ? 'text-warning-emphasis' : 'text-danger'}">${r.remaining.toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">لا توجد بيانات</td></tr>';
       }
 
       const allowedTxSheets = new Set();
@@ -4394,7 +4395,7 @@
             ...(canKg ? kgPays.map(p => ({ ...p, sec: 'الروضة', sheetName: 'قبض الروضة' })) : []),
             ...(canSt ? stPays.map(p => ({ ...p, sec: 'الطلاب', sheetName: 'قبض الطلاب' })) : [])
           ].sort((a, b) => String(b.isoDate).localeCompare(String(a.isoDate)) || (b.row - a.row)).slice(0, 12);
-          byId('dashEduPaysBody').innerHTML = allEduPays.map(p => `<tr><td><span class="badge ${p.sec === 'الروضة' ? 'bg-info text-dark' : 'bg-primary'}">${p.sec}</span></td><td>${p.date}</td><td class="fw-bold">${p.student}</td><td>${p.payType}</td><td>${p.period}</td><td class="fw-bold text-success">${p.amount.toLocaleString()}</td><td>${p.method}</td><td class="no-print">${buildActionButtons(p.sheetName, p.row, true, p.pendingDelete, p.student + ' - ' + p.payType + ': ' + p.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد مقبوضات</td></tr>';
+          byId('dashEduPaysBody').innerHTML = allEduPays.map(p => `<tr><td><span class="badge ${p.sec === 'الروضة' ? 'bg-info text-dark' : 'bg-primary'}">${escHtml(p.sec)}</span></td><td>${escHtml(p.date)}</td><td class="fw-bold">${escHtml(p.student)}</td><td>${escHtml(p.payType)}</td><td>${escHtml(p.period)}</td><td class="fw-bold text-success">${p.amount.toLocaleString()}</td><td>${escHtml(p.method)}</td><td class="no-print">${buildActionButtons(p.sheetName, p.row, true, p.pendingDelete, p.student + ' - ' + p.payType + ': ' + p.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد مقبوضات</td></tr>';
         }
       }
 
@@ -4581,7 +4582,7 @@
     const sPaid = list.reduce((a, r) => a + r.paid, 0);
     const sRem = list.reduce((a, r) => a + r.remaining, 0);
     byId('finSummary').innerHTML = `<span>العدد: <strong>${list.length}</strong></span><span>المستحقات: <strong>${sDue.toLocaleString()}</strong></span><span>المقبوضات: <strong class="text-success">${sPaid.toLocaleString()}</strong></span><span>المتبقي: <strong class="text-danger">${sRem.toLocaleString()}</strong></span>`;
-    byId('finTableBody').innerHTML = list.map(r => `<tr><td class="fw-bold">${r.name}</td><td>${r.type}</td><td>${r.totalSessions}</td><td>${r.subSessions}</td><td>${r.absSessions}</td><td>${r.baseDue}</td><td>${r.bonuses}</td><td>${r.deductions}</td><td>${r.paid}</td><td class="fw-bold text-danger">${r.remaining}</td><td class="no-print"><button type="button" class="btn btn-sm btn-outline-primary" title="قسيمة راتب" onclick="openTeacherPayslip('${escAttr(r.name)}')">🧾</button></td></tr>`).join('') || '<tr><td colspan="11" class="text-center text-muted">لا توجد بيانات مطابقة</td></tr>';
+    byId('finTableBody').innerHTML = list.map(r => `<tr><td class="fw-bold">${escHtml(r.name)}</td><td>${escHtml(r.type)}</td><td>${r.totalSessions}</td><td>${r.subSessions}</td><td>${r.absSessions}</td><td>${r.baseDue}</td><td>${r.bonuses}</td><td>${r.deductions}</td><td>${r.paid}</td><td class="fw-bold text-danger">${r.remaining}</td><td class="no-print"><button type="button" class="btn btn-sm btn-outline-primary" title="قسيمة راتب" onclick="openTeacherPayslip('${escAttr(r.name)}')">🧾</button></td></tr>`).join('') || '<tr><td colspan="11" class="text-center text-muted">لا توجد بيانات مطابقة</td></tr>';
   }
 
   function renderAuditLogs() {
@@ -4814,7 +4815,7 @@
   function renderTeachers() {
     const q = byId('tTableSearch').value.trim().toLowerCase(), ft = byId('tFType').value, fs = byId('tFStatus').value;
     const list = (APP_DATA.teachers || []).filter(t => (!q || t.name.toLowerCase().includes(q)) && (ft === 'all' || t.type === ft) && (fs === 'all' || t.status === fs));
-    byId('teachersTableBody').innerHTML = list.map(t => `<tr><td class="fw-bold">${t.name}</td><td>${t.type}</td><td>${t.rate}</td><td>${t.salary}</td><td><span class="badge ${t.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${t.status}</span></td><td class="text-nowrap no-print"><button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editTeacher(${t.row})">تعديل</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeTeacher(${t.row},'${escAttr(t.name)}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا يوجد معلمون</td></tr>';
+    byId('teachersTableBody').innerHTML = list.map(t => `<tr><td class="fw-bold">${escHtml(t.name)}</td><td>${escHtml(t.type)}</td><td>${t.rate}</td><td>${t.salary}</td><td><span class="badge ${t.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${escHtml(t.status)}</span></td><td class="text-nowrap no-print"><button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editTeacher(${t.row})">تعديل</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeTeacher(${t.row},'${escAttr(t.name)}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا يوجد معلمون</td></tr>';
   }
 
   function editTeacher(row) {
@@ -4838,6 +4839,7 @@
         APP_DATA.activeTeachers = APP_DATA.teachers.filter(t => t.status === 'نشط').map(t => t.name);
       }
       resetTeacherForm(); rerenderActiveViews();
+      if (res && res.cascaded > 0) refreshData(true);
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })[fn](TOKEN, { row: byId('tRow').value, name: byId('tName').value, contractType: byId('tType').value, rate: byId('tRate').value, salary: byId('tSalary').value, status: byId('tStatus').value, notes: byId('tNotes').value, cycleDay: byId('tCycleDay') ? byId('tCycleDay').value : 1 });
     return false;
   }
@@ -5229,7 +5231,7 @@
     const list = (APP_DATA.entities || []).filter(e => (!q || e.name.toLowerCase().includes(q)) && (fc === 'all' || e.category === fc));
     byId('entTableBody').innerHTML = list.map(e => {
       const actBtns = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editEntity(${e.row})">✏️</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="delEntity(${e.row}, '${escAttr(e.name)}')">🗑️</button>` : '<span class="text-muted small">للمدير</span>';
-      return `<tr><td class="fw-bold">${e.name}</td><td>${e.category}</td><td>${e.salary ? e.salary.toLocaleString() : '—'}</td><td>${e.carType || '—'}</td><td>${e.phone || '—'}</td><td><span class="badge ${e.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${e.status}</span></td><td class="text-nowrap no-print">${actBtns}</td></tr>`;
+      return `<tr><td class="fw-bold">${escHtml(e.name)}</td><td>${escHtml(e.category)}</td><td>${e.salary ? e.salary.toLocaleString() : '—'}</td><td>${escHtml(e.carType || '—')}</td><td>${escHtml(e.phone || '—')}</td><td><span class="badge ${e.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${escHtml(e.status)}</span></td><td class="text-nowrap no-print">${actBtns}</td></tr>`;
     }).join('') || '<tr><td colspan="7" class="text-center text-muted">لا توجد بيانات</td></tr>';
   }
 
@@ -5670,8 +5672,8 @@
         ? `<button type="button" class="btn btn-sm btn-success" onclick="closePayrollRowIdx(${idx})"><i class="fa-solid fa-lock"></i> تسكير</button>` : '';
       const stBadge = r.cyc.closed ? '<span class="badge bg-secondary">مسكّرة ✓</span>' : (r.remaining <= 0 ? '<span class="badge bg-success">مسدد</span>' : '<span class="badge bg-warning text-dark">مفتوحة</span>');
       return `<tr>
-        <td class="fw-bold">${r.name}</td>
-        <td>${r.category}</td>
+        <td class="fw-bold">${escHtml(r.name)}</td>
+        <td>${escHtml(r.category)}</td>
         <td class="small text-nowrap">${r.cyc.start} ← ${r.cyc.end} <span class="badge bg-light text-dark border">يوم ${r.cycleDay || 1}</span></td>
         <td>${r.agreed.toLocaleString()} $</td>
         <td class="text-danger fw-bold">${r.paidTotal.toLocaleString()} $${r.advancesTotal > 0 ? `<br><small class="text-muted">سلف: ${r.advancesTotal.toLocaleString()}$</small>` : ''}</td>
@@ -5949,15 +5951,18 @@
     const p = UR_SELECTED, area = byId('unifiedStatementArea'); UR_LAST_WA_PHONE = p.phone || '';
     if (p.kind === 'teacher') {
       const pMode = byId('urPeriodMode').value, mVal = byId('urMonth').value || (APP_DATA ? APP_DATA.currentMonth : '2026-12'), parts = mVal.split('-');
+      const urFromVal = byId('urFrom') ? byId('urFrom').value : '', urToVal = byId('urTo') ? byId('urTo').value : '';
+      const srvMode = pMode === 'month' ? 'monthly' : (pMode === 'range' ? 'range' : 'full');
+      const perBadge = pMode === 'month' ? ('شهر ' + mVal) : (pMode === 'range' ? (`من ${urFromVal || 'البداية'} إلى ${urToVal || 'اليوم'}`) : 'كشف كامل');
       showLoader(true);
       google.script.run.withSuccessHandler(st => {
         showLoader(false); area.classList.remove('d-none');
         const disp = st.resolvedName || p.label;
-        area.innerHTML = `<div class="text-center border-bottom pb-2 mb-3"><h4 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h4><div class="small text-muted">كشف حساب معلم — <strong>${disp}</strong> (${st.contractType})</div></div>
+        area.innerHTML = `<div class="text-center border-bottom pb-2 mb-3"><h4 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h4><div class="small text-muted">كشف حساب معلم (${escHtml(perBadge)}) — <strong>${escHtml(disp)}</strong> (${escHtml(st.contractType)})</div></div>
           <div class="row text-center mb-3 g-2"><div class="col-4 col-md-2 border p-2"><small>المنفذة</small><div class="fw-bold">${st.executed}</div></div><div class="col-4 col-md-2 border p-2"><small>الإضافي/البديل</small><div class="fw-bold">${st.extra}/${st.subSessions}</div></div><div class="col-4 col-md-2 border p-2"><small>الغياب</small><div class="fw-bold text-danger">${st.absSessions}</div></div><div class="col-4 col-md-2 border p-2"><small>المستحقات</small><div class="fw-bold">${st.totalDue}</div></div><div class="col-4 col-md-2 border p-2"><small>المقبوضات</small><div class="fw-bold text-success">${st.totalPaid}</div></div><div class="col-4 col-md-2 border p-2"><small>المتبقي</small><div class="fw-bold text-danger">${st.remaining}</div></div></div>
           <h6 class="fw-bold">الدفعات المالية</h6><table class="table table-sm table-bordered small"><thead class="table-light"><tr><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th></tr></thead><tbody>${(st.payments || []).map(x => `<tr><td>${x.date}</td><td>${x.amount}</td><td>${x.method}</td><td>${x.notes || '—'}</td></tr>`).join('') || '<tr><td colspan="4" class="text-center text-muted">لا توجد دفعات</td></tr>'}</tbody></table>`;
         UR_LAST_WA_TEXT = `مؤسسة مرمرة التعليمية\nكشف حساب المعلم: ${disp}\nالمستحقات: ${st.totalDue} | المقبوضات: ${st.totalPaid} | المتبقي: ${st.remaining}`;
-      }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).getTeacherStatement(TOKEN, p.label, pMode === 'month' ? 'monthly' : 'full', parts[0], parts[1]);
+      }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).getTeacherStatement(TOKEN, p.label, srvMode, parts[0], parts[1], urFromVal, urToVal);
       return;
     }
     if (p.kind === 'staff') {
@@ -6677,18 +6682,19 @@
     const isAdmin = CURRENT_USER && CURRENT_USER.role === 'مدير';
     const list = arrOf(APP_DATA.staffAdvances);
     tbody.innerHTML = list.map(a => {
+      const advKey = escAttr(a.id || String(a.row));
       const payBtn = a.status !== 'مسددة'
-        ? `<button type="button" class="btn btn-sm btn-outline-success me-1" onclick="payAdvanceInstallment(${a.row}, '${escAttr(a.name)}', ${a.installmentAmt}, ${a.remaining})">تسديد قسط</button>`
+        ? `<button type="button" class="btn btn-sm btn-outline-success me-1" onclick="payAdvanceInstallment('${advKey}', '${escAttr(a.name)}', ${a.installmentAmt}, ${a.remaining})">تسديد قسط</button>`
         : '';
-      const delBtn = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeStaffAdvance(${a.row}, '${escAttr(a.name)}')">🗑️</button>` : '';
+      const delBtn = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeStaffAdvance('${advKey}', '${escAttr(a.name)}')">🗑️</button>` : '';
       return `<tr>
-        <td><span class="badge bg-light text-dark border">${a.id}</span></td>
-        <td class="fw-bold">${a.name}<br><small class="text-muted">${a.date}</small></td>
+        <td><span class="badge bg-light text-dark border">${escHtml(a.id)}</span></td>
+        <td class="fw-bold">${escHtml(a.name)}<br><small class="text-muted">${escHtml(a.date)}</small></td>
         <td>${a.total.toLocaleString()} $</td>
         <td>${a.installmentAmt.toLocaleString()}$ × ${a.installments}</td>
         <td class="text-success">${a.paid.toLocaleString()} $</td>
         <td class="fw-bold text-danger">${a.remaining.toLocaleString()} $</td>
-        <td><span class="badge ${a.status === 'مسددة' ? 'bg-success' : 'bg-warning text-dark'}">${a.status}</span></td>
+        <td><span class="badge ${a.status === 'مسددة' ? 'bg-success' : 'bg-warning text-dark'}">${escHtml(a.status)}</span></td>
         <td class="text-nowrap no-print">${payBtn}${delBtn}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="8" class="text-center text-muted">لا توجد سلف مقسطة مسجلة</td></tr>';
@@ -7020,6 +7026,13 @@
     }
   }
 
+
+  // --- تسجيل Service Worker لتفعيل التثبيت السلس كتطبيق (PWA) على أندرويد وريدمي وسامسونج ---
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && location.hostname.indexOf('googleusercontent.com') === -1) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 </script>
 </body>
 </html>
