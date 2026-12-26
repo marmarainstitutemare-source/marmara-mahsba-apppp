@@ -1045,6 +1045,8 @@
     }
 
     /* نافذة التأكيد والإدخال المخصصة (Marmara Dialog) */
+    #marmaraDialogModal { z-index: 1085; }
+    #epFxPreview.d-none, #expFxPreview.d-none, #dashFuelPendingBanner.d-none { display: none !important; }
     .marmara-dialog-icon {
       width: 46px;
       height: 46px;
@@ -1462,22 +1464,26 @@
                   <label class="form-label small mb-1">عملة السداد</label>
                   <select id="epOrigCur" class="form-select form-select-sm" onchange="onFxCurrencyChange('ep')">
                     <option value="$">دولار ($)</option>
-                    <option value="ل.ت">ليرة تركية (ل.ت)</option>
                     <option value="ل.س">ليرة سورية (ل.س)</option>
+                    <option value="ل.ت">ليرة تركية (ل.ت)</option>
                   </select>
                 </div>
                 <div class="col-4 d-none" id="epOrigAmtWrap">
                   <label class="form-label small mb-1">المبلغ بالعملة</label>
-                  <input type="number" id="epOrigAmt" class="form-control form-control-sm" min="0" step="any" oninput="calcFxToUsd('ep')">
+                  <input type="number" id="epOrigAmt" class="form-control form-control-sm fw-bold" min="0" step="any" placeholder="مثلاً 500" oninput="calcFxToUsd('ep')">
                 </div>
                 <div class="col-4 d-none" id="epFxRateWrap">
-                  <label class="form-label small mb-1">سعر الصرف (لكل 1$)</label>
+                  <label class="form-label small mb-1">سعر الصرف (1$)</label>
                   <input type="number" id="epFxRate" class="form-control form-control-sm" min="0.01" step="any" oninput="calcFxToUsd('ep')">
                 </div>
               </div>
+              <div id="epFxPreview" class="d-none mt-2 p-2 rounded surface-accent-soft small d-flex flex-wrap justify-content-between align-items-center gap-1">
+                <span id="epFxPreviewText" class="fw-bold"></span>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fx-admin-rate-btn d-none" style="font-size:0.75rem;" onclick="openWaSettingsModal()"><i class="fa-solid fa-sliders me-1"></i>تحديث السعر اليومي</button>
+              </div>
             </div>
             <div class="row">
-              <div class="col-6 mb-3"><label class="form-label">المبلغ المقبوض ($)</label><input type="number" id="epAmount" class="form-control" min="0.01" step="any" required></div>
+              <div class="col-6 mb-3"><label class="form-label">المبلغ المقبوض ($)</label><input type="number" id="epAmount" class="form-control" min="0.01" step="any" oninput="onUsdAmountManualInput('ep')" required></div>
               <div class="col-6 mb-3"><label class="form-label">طريقة الدفع</label><select id="epMethod" class="form-select"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
             </div>
             <div class="mb-3"><label class="form-label">ملاحظات</label><input type="text" id="epNotes" class="form-control"></div>
@@ -1815,25 +1821,29 @@
                 <div class="p-2 rounded bg-light border mb-2">
                   <div class="row g-1 align-items-end">
                     <div class="col-4">
-                      <label class="form-label mb-0" style="font-size:0.75rem;">العملة</label>
+                      <label class="form-label mb-0" style="font-size:0.75rem;">عملة الصرف</label>
                       <select id="expOrigCur" class="form-select form-select-sm" onchange="onFxCurrencyChange('exp')">
-                        <option value="$">$</option>
-                        <option value="ل.ت">ل.ت</option>
-                        <option value="ل.س">ل.س</option>
+                        <option value="$">دولار ($)</option>
+                        <option value="ل.س">ليرة سورية (ل.س)</option>
+                        <option value="ل.ت">ليرة تركية (ل.ت)</option>
                       </select>
                     </div>
                     <div class="col-4 d-none" id="expOrigAmtWrap">
-                      <label class="form-label mb-0" style="font-size:0.75rem;">بالعملة</label>
-                      <input type="number" id="expOrigAmt" class="form-control form-control-sm" min="0" step="any" oninput="calcFxToUsd('exp')">
+                      <label class="form-label mb-0" style="font-size:0.75rem;">المبلغ بالعملة</label>
+                      <input type="number" id="expOrigAmt" class="form-control form-control-sm fw-bold" min="0" step="any" placeholder="مثلاً 500" oninput="calcFxToUsd('exp')">
                     </div>
                     <div class="col-4 d-none" id="expFxRateWrap">
-                      <label class="form-label mb-0" style="font-size:0.75rem;">سعر الصرف</label>
+                      <label class="form-label mb-0" style="font-size:0.75rem;">سعر الصرف (1$)</label>
                       <input type="number" id="expFxRate" class="form-control form-control-sm" min="0.01" step="any" oninput="calcFxToUsd('exp')">
                     </div>
                   </div>
+                  <div id="expFxPreview" class="d-none mt-2 p-2 rounded surface-accent-soft small d-flex flex-wrap justify-content-between align-items-center gap-1">
+                    <span id="expFxPreviewText" class="fw-bold"></span>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fx-admin-rate-btn d-none" style="font-size:0.74rem;" onclick="openWaSettingsModal()"><i class="fa-solid fa-sliders me-1"></i>تحديث السعر اليومي</button>
+                  </div>
                 </div>
                 <div class="row">
-                  <div class="col-6 mb-2"><label class="form-label small">المبلغ ($)</label><input type="number" id="expAmount" class="form-control" min="0.01" step="any" required></div>
+                  <div class="col-6 mb-2"><label class="form-label small">المبلغ ($)</label><input type="number" id="expAmount" class="form-control" min="0.01" step="any" oninput="onUsdAmountManualInput('exp')" required></div>
                   <div class="col-6 mb-2"><label class="form-label small">طريقة الدفع</label><select id="expMethod" class="form-select"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
                 </div>
                 <div class="mb-2">
@@ -2829,16 +2839,33 @@
   </div>
 </div>
 
-<!-- نافذة إعدادات قالب واتساب وشام كاش وبداية العام الدراسي -->
+<!-- نافذة إعدادات النظام وأسعار الصرف اليومية وقالب واتساب -->
 <div class="modal fade" id="waSettingsModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header bg-marmara text-white">
-        <h6 class="modal-title fw-bold"><i class="fa-solid fa-gear me-1"></i> إعدادات التذكير (واتساب / شام كاش) وبداية العام</h6>
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-gear me-1"></i> إعدادات النظام وأسعار الصرف اليومية</h6>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <form onsubmit="return submitAppSettings(event)">
         <div class="modal-body">
+          <div class="p-3 rounded surface-accent-soft mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small" style="color:var(--primary);"><i class="fa-solid fa-coins me-1" style="color:var(--gold);"></i> أسعار الصرف اليومية الافتراضية (مقابل 1$)</span>
+              <span id="setFxUpdatedAt" class="badge bg-secondary" style="font-size:0.7rem;">—</span>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small fw-bold mb-1">الليرة السورية (ل.س / 1$)</label>
+                <input type="number" id="setSypRate" class="form-control form-control-sm fw-bold" min="0.01" step="any" placeholder="مثلاً 150" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-bold mb-1">الليرة التركية (ل.ت / 1$)</label>
+                <input type="number" id="setTryRate" class="form-control form-control-sm fw-bold" min="0.01" step="any" placeholder="مثلاً 36" required>
+              </div>
+            </div>
+            <div class="text-muted mt-2" style="font-size:0.75rem;"><i class="fa-solid fa-shield-halved me-1" style="color:var(--accent);"></i> يتعبأ هذا السعر تلقائياً في شاشات الصرف والقبض، وتُثبّت كل عملية بالدولار والعملة الأصلية بسعر يومها دون التأثير على العمليات السابقة.</div>
+          </div>
           <div class="mb-2">
             <label class="form-label small fw-bold">شهر بداية العام الدراسي (لحساب الأشهر المنقضية للشهري)</label>
             <input type="month" id="setAcadStart" class="form-control form-control-sm" value="2026-09" required>
@@ -3374,6 +3401,7 @@
   }
 
   async function runManualBackup() {
+    if (closeMobileSidebar()) await new Promise(r => setTimeout(r, 220));
     if (!(await uiConfirm('إنشاء نسخة احتياطية كاملة من قاعدة البيانات على Google Drive الآن؟', { title: 'نسخة احتياطية', okText: 'إنشاء الآن' }))) return;
     showLoader(true);
     google.script.run.withSuccessHandler(res => { showLoader(false); showAlert(res.message, !res.success); refreshData(); })
@@ -3488,6 +3516,7 @@
     }
 
     if (isAdmin) {
+      html += `<button type="button" class="nav-btn nav-quick-btn mt-1" onclick="openWaSettingsModal()"><i class="fa-solid fa-coins"></i><span>أسعار الصرف والإعدادات</span></button>`;
       html += `<button type="button" class="nav-btn nav-quick-btn mt-1" onclick="runManualBackup()"><i class="fa-solid fa-database"></i><span>نسخة احتياطية الآن</span></button>`;
     }
     return html;
@@ -3559,6 +3588,15 @@
     renderTabIfNeeded(ACTIVE_TAB, true);
   }
 
+  function closeMobileSidebar() {
+    const offEl = byId('mobileSidebar');
+    if (offEl && typeof bootstrap !== 'undefined') {
+      const inst = bootstrap.Offcanvas.getInstance(offEl);
+      if (inst && offEl.classList.contains('show')) { inst.hide(); return true; }
+    }
+    return false;
+  }
+
   function openView(name, btn) {
     ACTIVE_TAB = name;
     document.querySelectorAll('.tab-section').forEach(s => s.classList.add('d-none'));
@@ -3566,8 +3604,7 @@
     if (target) target.classList.remove('d-none');
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-    const offEl = byId('mobileSidebar');
-    if (offEl && bootstrap.Offcanvas.getInstance(offEl)) bootstrap.Offcanvas.getInstance(offEl).hide();
+    closeMobileSidebar();
     updateMobileBottomNavActive(name);
     renderTabIfNeeded(name, false);
   }
@@ -3710,14 +3747,17 @@
         <tr><td class="text-muted">التاريخ:</td><td class="fw-bold">${escHtml(payload.date)}</td></tr>
         <tr><td class="text-muted">اسم الطالب:</td><td class="fw-bold">${escHtml(payload.student)} ${st ? '(' + escHtml(st.grade) + ')' : ''}</td></tr>
         <tr><td class="text-muted">نوع الدفعة:</td><td>${escHtml(payload.payType)} (${escHtml(payload.period)})</td></tr>
-        <tr><td class="text-muted">المبلغ المقبوض:</td><td class="fw-bold text-success fs-6">${Number(payload.amount).toLocaleString()} (${escHtml(payload.method)})</td></tr>
-        <tr><td class="text-muted">المتبقي بعد الدفعة:</td><td class="fw-bold text-danger">${remAfter.toLocaleString()}</td></tr>
+        <tr><td class="text-muted">المبلغ المقبوض:</td><td class="fw-bold text-success fs-6">${Number(payload.amount).toLocaleString()} $ (${escHtml(payload.method)})${(payload.origCurrency && payload.origCurrency !== '$' && Number(payload.origAmount) > 0) ? `<div class="small text-muted fw-normal">أصل الدفعة: ${Number(payload.origAmount).toLocaleString()} ${escHtml(payload.origCurrency)} (سعر الصرف: ${escHtml(payload.exchangeRate)})</div>` : ''}</td></tr>
+        <tr><td class="text-muted">المتبقي بعد الدفعة:</td><td class="fw-bold text-danger">${remAfter.toLocaleString()} $</td></tr>
         <tr><td class="text-muted">المستلم:</td><td>${escHtml(CURRENT_USER ? CURRENT_USER.fullName : '')}</td></tr>
       </table>`;
 
     const cleanPhone = st ? String(st.whatsapp || '').replace(/[^0-9]/g, '').replace(/^00/, '') : '';
+    const fxWaLine = (payload.origCurrency && payload.origCurrency !== '$' && Number(payload.origAmount) > 0)
+      ? `\nأصل الدفعة: ${Number(payload.origAmount).toLocaleString()} ${payload.origCurrency} (بسعر صرف ${payload.exchangeRate})`
+      : '';
     byId('receiptWaBtn').onclick = () => {
-      const msg = `مؤسسة مرمرة التعليمية\nإيصال قبض رقم: ${receiptNo || ''}\nالتاريخ: ${payload.date}\nالطالب: ${payload.student}\nالبيان: ${payload.payType} (${payload.period})\nالمبلغ المقبوض: ${Number(payload.amount).toLocaleString()} (${payload.method})\nالمتبقي: ${remAfter.toLocaleString()}\nشكراً لتعاونكم.`;
+      const msg = `مؤسسة مرمرة التعليمية\nإيصال قبض رقم: ${receiptNo || ''}\nالتاريخ: ${payload.date}\nالطالب: ${payload.student}\nالبيان: ${payload.payType} (${payload.period})\nالمبلغ المقبوض: ${Number(payload.amount).toLocaleString()} $ (${payload.method})${fxWaLine}\nالمتبقي: ${remAfter.toLocaleString()} $\nشكراً لتعاونكم.`;
       openWhatsAppUrl(cleanPhone, msg);
     };
     bootstrap.Modal.getOrCreateInstance(byId('receiptModal')).show();
@@ -5328,7 +5368,10 @@
         if (res.tx) { APP_DATA.transactions = APP_DATA.transactions || []; APP_DATA.transactions.unshift(res.tx); }
         if (sendWa) {
           const ent = (APP_DATA.entities || []).find(x => x.name === payload.name.trim());
-          openWhatsAppUrl(ent ? ent.phone : '', `مؤسسة مرمرة التعليمية\nإشعار صرف مالي (${res.voucherNo || ''})\nالتاريخ: ${payload.date}\nالجهة/الاسم: ${payload.name}\nالمبلغ: ${Number(payload.amount).toLocaleString()} (${payload.method})`);
+          const fxExpWa = (payload.origCurrency && payload.origCurrency !== '$' && Number(payload.origAmount) > 0)
+            ? `\nأصل المبلغ: ${Number(payload.origAmount).toLocaleString()} ${payload.origCurrency} (بسعر صرف ${payload.exchangeRate})`
+            : '';
+          openWhatsAppUrl(ent ? ent.phone : '', `مؤسسة مرمرة التعليمية\nإشعار صرف مالي (${res.voucherNo || ''})\nالتاريخ: ${payload.date}\nالجهة/الاسم: ${payload.name}\nالمبلغ: ${Number(payload.amount).toLocaleString()} $ (${payload.method})${fxExpWa}`);
         }
         byId('expenseForm').reset(); byId('expDept').value = 'الكل'; syncTodayDates(false);
         onFxCurrencyChange('exp');
@@ -5382,7 +5425,11 @@
     if (EXP_PAGE > totalPagesE) EXP_PAGE = totalPagesE;
     const pageItemsE = combined.slice((EXP_PAGE - 1) * EXP_PER_PAGE, EXP_PAGE * EXP_PER_PAGE);
 
-    byId('expTableBody').innerHTML = pageItemsE.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${escHtml(e.voucherNo)}</span>${e.invoiceUrl ? ` <a href="${escAttr(e.invoiceUrl)}" target="_blank" rel="noopener noreferrer" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة"><i class="fa-solid fa-paperclip"></i></a>` : ''}</td><td>${escHtml(e.date)}</td><td>${escHtml(e.dept)}</td><td class="fw-bold">${escHtml(e.name)}</td><td>${escHtml(e.category)}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${escHtml(e.method)}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-4">لا توجد سندات صرف</td></tr>';
+    byId('expTableBody').innerHTML = pageItemsE.map(e => {
+      const fxMatch = String(e.notes || '').match(/(?:أصل العملية|سداد بعملة)[^|]*/);
+      const fxSub = fxMatch ? `<div class="text-muted" style="font-size:0.72rem;"><i class="fa-solid fa-coins me-1" style="color:var(--gold);"></i>${escHtml(fxMatch[0].trim())}</div>` : '';
+      return `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${escHtml(e.voucherNo)}</span>${e.invoiceUrl ? ` <a href="${escAttr(e.invoiceUrl)}" target="_blank" rel="noopener noreferrer" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة"><i class="fa-solid fa-paperclip"></i></a>` : ''}</td><td>${escHtml(e.date)}</td><td>${escHtml(e.dept)}</td><td class="fw-bold">${escHtml(e.name)}</td><td>${escHtml(e.category)}${fxSub}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()} $</td><td>${escHtml(e.method)}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`;
+    }).join('') || '<tr><td colspan="8" class="text-center text-muted py-4">لا توجد سندات صرف</td></tr>';
 
     if (byId('expTablePager')) {
       byId('expTablePager').innerHTML = totalPagesE > 1
@@ -5837,6 +5884,7 @@
   function fillExpRemaining() {
     if (window.__CURRENT_EXP_CYCLE_REM > 0 && byId('expAmount')) {
       byId('expAmount').value = window.__CURRENT_EXP_CYCLE_REM;
+      onUsdAmountManualInput('exp');
       if (byId('expCategory') && !byId('expCategory').value) byId('expCategory').value = (EXP_ACTIVE_PERSON && EXP_ACTIVE_PERSON.isTeacher && EXP_ACTIVE_PERSON.teacherMeta && EXP_ACTIVE_PERSON.teacherMeta.type !== 'راتب ثابت') ? 'دفعة حصص' : 'راتب';
     }
   }
@@ -6765,27 +6813,75 @@
   // =========================================================
   // --- تعدد العملات + ضغط صور الفواتير + القبض العائلي + السلف المقسطة + قسيمة الراتب + إعدادات واتساب + إقفال السنة ---
   // =========================================================
+  function getSavedDailyFxRate(cur) {
+    const cfg = (APP_DATA && APP_DATA.appSettings) || {};
+    if (cur === 'ل.س' && Number(cfg.sypRate) > 0) return Number(cfg.sypRate);
+    if (cur === 'ل.ت' && Number(cfg.tryRate) > 0) return Number(cfg.tryRate);
+    const localVal = parseFloat(safeStorage.get('marmara_fx_' + cur, ''));
+    if (localVal > 0) return localVal;
+    return cur === 'ل.ت' ? 36 : 150;
+  }
+
   function onFxCurrencyChange(prefix) {
     const cur = byId(prefix + 'OrigCur') ? byId(prefix + 'OrigCur').value : '$';
     const isFx = cur !== '$';
     if (byId(prefix + 'OrigAmtWrap')) byId(prefix + 'OrigAmtWrap').classList.toggle('d-none', !isFx);
     if (byId(prefix + 'FxRateWrap')) byId(prefix + 'FxRateWrap').classList.toggle('d-none', !isFx);
-    if (isFx && byId(prefix + 'FxRate') && !byId(prefix + 'FxRate').value) {
-      const saved = safeStorage.get('marmara_fx_' + cur, cur === 'ل.ت' ? '36' : '12000');
-      byId(prefix + 'FxRate').value = saved;
+    if (byId(prefix + 'FxPreview')) byId(prefix + 'FxPreview').classList.toggle('d-none', !isFx);
+
+    const isAdm = !!(CURRENT_USER && CURRENT_USER.role === 'مدير');
+    document.querySelectorAll('.fx-admin-rate-btn').forEach(b => b.classList.toggle('d-none', !isAdm));
+
+    if (isFx) {
+      const rateEl = byId(prefix + 'FxRate');
+      if (rateEl) rateEl.value = getSavedDailyFxRate(cur);
+      calcFxToUsd(prefix);
+      const origEl = byId(prefix + 'OrigAmt');
+      if (origEl && !origEl.value) setTimeout(() => { try { origEl.focus(); } catch (e) {} }, 60);
+    } else {
+      if (byId(prefix + 'OrigAmt')) byId(prefix + 'OrigAmt').value = '';
+      if (byId(prefix + 'FxRate')) byId(prefix + 'FxRate').value = '';
+      if (byId(prefix + 'FxPreviewText')) byId(prefix + 'FxPreviewText').textContent = '';
     }
-    if (isFx) calcFxToUsd(prefix);
   }
 
   function calcFxToUsd(prefix) {
     const cur = byId(prefix + 'OrigCur') ? byId(prefix + 'OrigCur').value : '$';
     const orig = parseFloat(byId(prefix + 'OrigAmt') ? byId(prefix + 'OrigAmt').value : 0) || 0;
     const rate = parseFloat(byId(prefix + 'FxRate') ? byId(prefix + 'FxRate').value : 0) || 0;
+    const targetId = prefix === 'ep' ? 'epAmount' : 'expAmount';
+    const prevText = byId(prefix + 'FxPreviewText');
     if (rate > 0) safeStorage.set('marmara_fx_' + cur, String(rate));
     if (orig > 0 && rate > 0) {
       const usd = Math.round((orig / rate) * 100) / 100;
-      const targetId = prefix === 'ep' ? 'epAmount' : 'expAmount';
       if (byId(targetId)) byId(targetId).value = usd;
+      if (prevText) {
+        prevText.innerHTML = `<i class="fa-solid fa-calculator me-1" style="color:var(--accent);"></i> ${orig.toLocaleString()} ${escHtml(cur)} ÷ ${rate} = <span class="text-success">${usd.toLocaleString()} $</span> <span class="text-muted fw-normal">(يُثبّت بالدولار والـ ${escHtml(cur)} معاً)</span>`;
+      }
+    } else {
+      if (orig <= 0 && cur !== '$' && byId(targetId)) byId(targetId).value = '';
+      if (prevText) {
+        prevText.innerHTML = `<i class="fa-solid fa-coins me-1" style="color:var(--gold);"></i> سعر الصرف المعتمد: 1$ = ${rate > 0 ? rate : '—'} ${escHtml(cur)} — أدخل المبلغ بالـ ${escHtml(cur)} للتحويل الفوري`;
+      }
+    }
+  }
+
+  function onUsdAmountManualInput(prefix) {
+    const cur = byId(prefix + 'OrigCur') ? byId(prefix + 'OrigCur').value : '$';
+    if (!cur || cur === '$') return;
+    const targetId = prefix === 'ep' ? 'epAmount' : 'expAmount';
+    const usd = parseFloat(byId(targetId) ? byId(targetId).value : 0) || 0;
+    const rate = parseFloat(byId(prefix + 'FxRate') ? byId(prefix + 'FxRate').value : 0) || 0;
+    const prevText = byId(prefix + 'FxPreviewText');
+    if (usd > 0 && rate > 0) {
+      const orig = Math.round(usd * rate * 100) / 100;
+      if (byId(prefix + 'OrigAmt')) byId(prefix + 'OrigAmt').value = orig;
+      if (prevText) {
+        prevText.innerHTML = `<i class="fa-solid fa-calculator me-1" style="color:var(--accent);"></i> ${orig.toLocaleString()} ${escHtml(cur)} ÷ ${rate} = <span class="text-success">${usd.toLocaleString()} $</span> <span class="text-muted fw-normal">(يُثبّت بالدولار والـ ${escHtml(cur)} معاً)</span>`;
+      }
+    } else if (usd <= 0) {
+      if (byId(prefix + 'OrigAmt')) byId(prefix + 'OrigAmt').value = '';
+      calcFxToUsd(prefix);
     }
   }
 
@@ -7039,18 +7135,28 @@
   }
 
   function openWaSettingsModal() {
-    if (!(CURRENT_USER && CURRENT_USER.role === 'مدير')) return showAlert('تعديل إعدادات النظام وقالب واتساب مخصص للمدير فقط.', true);
+    if (!(CURRENT_USER && CURRENT_USER.role === 'مدير')) return showAlert('تعديل إعدادات النظام وأسعار الصرف مخصص للمدير فقط.', true);
+    const wasOpen = closeMobileSidebar();
     const cfg = (APP_DATA && APP_DATA.appSettings) || {};
+    byId('setSypRate').value = Number(cfg.sypRate) > 0 ? Number(cfg.sypRate) : 150;
+    byId('setTryRate').value = Number(cfg.tryRate) > 0 ? Number(cfg.tryRate) : 36;
+    if (byId('setFxUpdatedAt')) byId('setFxUpdatedAt').textContent = cfg.fxUpdatedAt ? ('آخر تحديث: ' + cfg.fxUpdatedAt) : 'لم يُحدَّث بعد';
     byId('setAcadStart').value = cfg.academicStartMonth || '2026-09';
     byId('setShamName').value = cfg.shamCashName || 'مؤسسة مرمرة التعليمية';
     byId('setShamCode').value = cfg.shamCashCode || '';
     byId('setWaTpl').value = cfg.waTemplate || 'السلام عليكم، نود تذكيركم بالقسط المستحق للطالب ({الاسم} - {الصف}) والمبلغ المتبقي هو: {المتبقي}$ عن فترة {الفترة}.\nيمكنكم السداد نقداً أو عبر شام كاش.\nمؤسسة مرمرة التعليمية.';
-    bootstrap.Modal.getOrCreateInstance(byId('waSettingsModal')).show();
+    const showModal = () => bootstrap.Modal.getOrCreateInstance(byId('waSettingsModal')).show();
+    if (wasOpen) setTimeout(showModal, 220); else showModal();
   }
 
   function submitAppSettings(e) {
     if (e) e.preventDefault();
+    const sypVal = parseFloat(byId('setSypRate').value) || 0;
+    const tryVal = parseFloat(byId('setTryRate').value) || 0;
+    if (sypVal <= 0 || tryVal <= 0) return showAlert('يرجى إدخال أسعار صرف صحيحة أكبر من صفر.', true);
     const payload = {
+      sypRate: sypVal,
+      tryRate: tryVal,
       academicStartMonth: byId('setAcadStart').value,
       shamCashName: byId('setShamName').value,
       shamCashCode: byId('setShamCode').value,
@@ -7061,6 +7167,10 @@
       showLoader(false); showAlert(res.message, !res.success);
       if (res && res.success) {
         APP_DATA.appSettings = res.settings;
+        safeStorage.set('marmara_fx_ل.س', String(res.settings.sypRate));
+        safeStorage.set('marmara_fx_ل.ت', String(res.settings.tryRate));
+        if (byId('expOrigCur') && byId('expOrigCur').value !== '$') onFxCurrencyChange('exp');
+        if (byId('epOrigCur') && byId('epOrigCur').value !== '$') onFxCurrencyChange('ep');
         const m = bootstrap.Modal.getInstance(byId('waSettingsModal')); if (m) m.hide();
         rerenderActiveViews();
       }
@@ -7168,7 +7278,7 @@
     if (userHasPerm('fuel') || userHasPerm('expenses')) btns.push(`<button type="button" class="btn btn-outline-success text-start" data-bs-dismiss="modal" onclick="openView('fuel')"><i class="fa-solid fa-gas-pump me-2"></i> تسجيل تعبئة مازوت</button>`);
     if (userHasPerm('sessions')) btns.push(`<button type="button" class="btn btn-outline-secondary text-start" data-bs-dismiss="modal" onclick="openView('sessions')"><i class="fa-solid fa-pen-to-square me-2"></i> تسجيل حصص معلم</button>`);
     if (userHasPerm('voice')) btns.push(`<button type="button" class="btn btn-outline-primary text-start" data-bs-dismiss="modal" onclick="setTimeout(toggleQuickVoiceCard, 180)"><i class="fa-solid fa-microphone-lines me-2" style="color:var(--accent);"></i> تسجيل حركة صوتية سريعة</button>`);
-    btns.push(`<button type="button" class="btn btn-outline-primary text-start" data-bs-dismiss="modal" onclick="openGlobalSearchModal()"><i class="fa-solid fa-magnifying-glass me-2"></i> بحث شامل فوري</button>`);
+    btns.push(`<button type="button" class="btn btn-outline-primary text-start" data-bs-dismiss="modal" onclick="setTimeout(openGlobalSearchModal, 220)"><i class="fa-solid fa-magnifying-glass me-2"></i> بحث شامل فوري</button>`);
     body.innerHTML = btns.join('');
     bootstrap.Modal.getOrCreateInstance(byId('quickActionsModal')).show();
   }
@@ -7254,9 +7364,9 @@
     if (m) m.hide();
     if (kind === 'st' || kind === 'kg') {
       EDU_SEC = kind;
-      openStudentStatement(Number(ref), kind);
+      setTimeout(() => openStudentStatement(Number(ref), kind), 220);
     } else if (kind === 'teacher') {
-      openTeacherPayslip(String(ref));
+      setTimeout(() => openTeacherPayslip(String(ref)), 220);
     } else if (kind === 'entity') {
       openUnifiedReports();
       if (byId('urCategory')) byId('urCategory').value = 'staff';
@@ -7333,15 +7443,23 @@
 
       const inst = bootstrap.Modal.getOrCreateInstance(modalEl);
       let settled = false;
+      const cleanup = () => {
+        okBtn.onclick = null; cancelBtn.onclick = null; closeX.onclick = null; inpEl.onkeydown = null;
+        modalEl.removeEventListener('hidden.bs.modal', onHidden);
+      };
       const finish = (val) => {
         if (settled) return;
         settled = true;
-        okBtn.onclick = null; cancelBtn.onclick = null; closeX.onclick = null; inpEl.onkeydown = null;
-        modalEl.removeEventListener('hidden.bs.modal', onHidden);
+        cleanup();
         inst.hide();
         resolve(val);
       };
-      const onHidden = () => { if (!settled) { settled = true; resolve(isPrompt ? null : false); } };
+      const onHidden = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(isPrompt ? null : false);
+      };
 
       okBtn.onclick = () => finish(isPrompt ? inpEl.value : true);
       cancelBtn.onclick = () => finish(isPrompt ? null : false);
