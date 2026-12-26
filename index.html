@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+=<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
@@ -2839,6 +2839,7 @@
       users: arrOf(d.users),
       auditLogs: arrOf(d.auditLogs),
       teacherPayments: arrOf(d.teacherPayments),
+      teacherActivity: arrOf(d.teacherActivity),
       expenses: arrOf(d.expenses),
       entities: arrOf(d.entities),
       voiceDrafts: arrOf(d.voiceDrafts),
@@ -4768,6 +4769,7 @@
           if (sheetName === 'قبض الطلاب') APP_DATA.stPayments = (APP_DATA.stPayments || []).filter(p => p.row !== row);
           if (sheetName === 'سندات الصرف') APP_DATA.expenses = (APP_DATA.expenses || []).filter(e => e.row !== row);
           if (sheetName === 'الدفعات') APP_DATA.teacherPayments = (APP_DATA.teacherPayments || []).filter(p => p.row !== row);
+          if (sheetName === 'تسجيل الحصص' || sheetName === 'الغياب والبدلاء' || sheetName === 'الخصومات والمكافآت') APP_DATA.teacherActivity = (APP_DATA.teacherActivity || []).filter(a => !(a.sheetName === sheetName && a.row === row));
         } else if (res.pending) {
           const tx = (APP_DATA.transactions || []).find(t => t.sheetName === sheetName && t.row === row);
           if (tx) tx.pendingDelete = true;
@@ -4889,7 +4891,11 @@
         if (res.success) {
           e.target.reset();
           document.querySelectorAll('.auto-date').forEach(el => { if (!el.value && APP_DATA.today) el.value = APP_DATA.today; });
-          if (res.tx) { APP_DATA.transactions = APP_DATA.transactions || []; APP_DATA.transactions.unshift(res.tx); rerenderActiveViews(); }
+          if (res.tx) {
+            APP_DATA.transactions = APP_DATA.transactions || []; APP_DATA.transactions.unshift(res.tx);
+            if (res.tx.isSession || res.tx.isAbsence || res.tx.isAdjustment) { APP_DATA.teacherActivity = APP_DATA.teacherActivity || []; APP_DATA.teacherActivity.push(res.tx); }
+            rerenderActiveViews();
+          }
           else { refreshData(); }
         }
       }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })[fnName](TOKEN, p);
@@ -5075,7 +5081,13 @@
     const doSendExpense = (finalPayload) => {
       IN_FLIGHT_SAVE = true; showLoader(true);
       google.script.run.withSuccessHandler(res => {
-      IN_FLIGHT_SAVE = false; showLoader(false); showAlert(res.message, !res.success);
+      IN_FLIGHT_SAVE = false; showLoader(false);
+      if (res && res.duplicate) {
+        if (confirm(res.message)) { finalPayload.force = true; doSendExpense(finalPayload); }
+        else showAlert('تم إلغاء عملية الصرف.', true);
+        return;
+      }
+      showAlert(res.message, !res.success);
       if (res.success) {
         if (res.newEntityRecord) { APP_DATA.entities = APP_DATA.entities || []; APP_DATA.entities.push(res.newEntityRecord); }
         if (res.isTeacherPayment) {
@@ -5467,7 +5479,10 @@
         return d >= cycleObj.start && d <= cycleObj.end;
       };
       let executed = 0, extra = 0, subSessions = 0, absSessions = 0;
-      arrOf(APP_DATA && APP_DATA.transactions).forEach(tx => {
+      const activitySrc = (APP_DATA && Array.isArray(APP_DATA.teacherActivity) && APP_DATA.teacherActivity.length > 0)
+        ? APP_DATA.teacherActivity
+        : arrOf(APP_DATA && APP_DATA.transactions);
+      activitySrc.forEach(tx => {
         if (tx.voided || !inRange(tx.isoDate)) return;
         if (tx.isSession && sameNm(tx.teacher)) {
           executed += Number(tx.sessions) || 0;
