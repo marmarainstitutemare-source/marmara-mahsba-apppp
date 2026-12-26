@@ -1,4 +1,4 @@
-=<!DOCTYPE html>
+<!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
@@ -1421,7 +1421,7 @@
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <h5 class="fw-bold m-0" id="unpaidTitle">المتخلفون عن الدفع</h5>
             <div class="d-flex flex-wrap gap-1 no-print">
-              <button type="button" class="btn btn-sm btn-outline-primary" onclick="openWaSettingsModal()"><i class="fa-solid fa-gear"></i> قالب واتساب وشام كاش</button>
+              <button type="button" id="waSettingsBtn" class="btn btn-sm btn-outline-primary" onclick="openWaSettingsModal()"><i class="fa-solid fa-gear"></i> قالب واتساب وشام كاش</button>
               <button type="button" class="btn btn-sm btn-marmara" onclick="openClassExportModal(EDU_SEC)"><i class="fa-solid fa-file-excel"></i> كشف صف (مسدد/غير مسدد)</button>
               <button type="button" class="btn btn-sm btn-outline-success" onclick="exportTableExcel('unpaidTable', byId('unpaidTitle').textContent)">تصدير الجدول</button>
               <button type="button" class="btn btn-sm btn-outline-secondary" onclick="printCurrentSection(byId('unpaidTitle').textContent)">طباعة</button>
@@ -2926,6 +2926,7 @@
   const ST_GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر تحضيري', 'بكالوريا علمي', 'بكالوريا أدبي'];
   const showLoader = (s) => { const el = byId('loader'); if (el) el.style.display = s ? 'flex' : 'none'; };
   const escAttr = (str) => String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  const escHtml = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
   if (typeof Chart !== 'undefined') Chart.defaults.font.family = "'Tajawal', 'Cairo', sans-serif";
 
@@ -2988,6 +2989,7 @@
     let t;
     return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
   }
+  const scheduleSilentRefresh = debounce(() => { if (TOKEN && APP_DATA && !IN_FLIGHT_SAVE) refreshData(true); }, 650);
 
   function saveLocalCache() {
     if (!APP_DATA || !CURRENT_USER) return;
@@ -3396,6 +3398,7 @@
       clearEduFilter(); resetEduForm(); renderEduTable();
     } else if (view === 'unpaid') {
       byId('unpaidTitle').textContent = 'المتخلفون عن الدفع – ' + label;
+      if (byId('waSettingsBtn')) byId('waSettingsBtn').classList.toggle('d-none', !(CURRENT_USER && CURRENT_USER.role === 'مدير'));
       byId('unpaidFGrade').innerHTML = '<option value="all">كل الصفوف</option>' + grades.map(g => `<option value="${g}">${g}</option>`).join('');
       clearUnpaidFilter(); renderUnpaid();
     } else if (view === 'closing') {
@@ -3502,7 +3505,7 @@
       const msg = `مؤسسة مرمرة التعليمية\nكشف حساب الطالب: ${st.name} (${st.grade})\nصافي المستحق: ${(bal.tuitionDue + bal.transDue).toLocaleString()}\nإجمالي المدفوع: ${totalAllPaid.toLocaleString()}\nالمتبقي الحالي: ${bal.totalRem.toLocaleString()}`;
       openWhatsAppUrl(cleanPhone, msg);
     };
-    new bootstrap.Modal(byId('studentStatementModal')).show();
+    bootstrap.Modal.getOrCreateInstance(byId('studentStatementModal')).show();
   }
 
   function showReceiptModal(payload, receiptNo, st) {
@@ -3527,7 +3530,7 @@
       const msg = `مؤسسة مرمرة التعليمية\nإيصال قبض رقم: ${receiptNo || ''}\nالتاريخ: ${payload.date}\nالطالب: ${payload.student}\nالبيان: ${payload.payType} (${payload.period})\nالمبلغ المقبوض: ${Number(payload.amount).toLocaleString()} (${payload.method})\nالمتبقي: ${remAfter.toLocaleString()}\nشكراً لتعاونكم.`;
       openWhatsAppUrl(cleanPhone, msg);
     };
-    new bootstrap.Modal(byId('receiptModal')).show();
+    bootstrap.Modal.getOrCreateInstance(byId('receiptModal')).show();
   }
 
   function filterEduAc() {
@@ -3582,8 +3585,9 @@
         }
         if (res.tx) { APP_DATA.transactions = APP_DATA.transactions || []; APP_DATA.transactions.unshift(res.tx); }
         byId('eduPayForm').reset(); byId('epDate').value = APP_DATA.today; byId('epPeriod').value = APP_DATA.currentMonth;
+        onFxCurrencyChange('ep');
         byId('epBalanceInfo').classList.add('d-none');
-        rerenderActiveViews();
+        rerenderActiveViews(); scheduleSilentRefresh();
       }
     }).withFailureHandler(err => { IN_FLIGHT_SAVE = false; showLoader(false); showAlert(err.message, true); }).addStudentPayment(TOKEN, EDU_SEC, payload);
   }
@@ -3628,11 +3632,11 @@
         : '<span class="text-muted small">للمدير فقط</span>';
       return `
       <tr>
-        <td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${s.name}</span></td>
-        <td>${s.grade}</td>
-        <td>${s.tuitionAmount} (${s.tuitionType})${s.discountAmount > 0 ? `<br><small class="text-success">خصم: ${s.discountAmount} (${s.discountType})</small>` : ''}</td>
-        <td>${s.transport === 'يوجد مواصلات' ? s.transportAmount + ' (' + s.transportType + ')' : 'لا يوجد'}</td>
-        <td><span class="badge ${s.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${s.status}</span></td>
+        <td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${escHtml(s.name)}</span></td>
+        <td>${escHtml(s.grade)}</td>
+        <td>${s.tuitionAmount} (${escHtml(s.tuitionType)})${s.discountAmount > 0 ? `<br><small class="text-success">خصم: ${s.discountAmount} (${escHtml(s.discountType)})</small>` : ''}</td>
+        <td>${s.transport === 'يوجد مواصلات' ? s.transportAmount + ' (' + escHtml(s.transportType) + ')' : 'لا يوجد'}</td>
+        <td><span class="badge ${s.status === 'نشط' ? 'bg-success' : 'bg-secondary'}">${escHtml(s.status)}</span></td>
         <td class="text-nowrap no-print">${actHtml}</td>
       </tr>`;
     }).join('') || '<tr><td colspan="6" class="text-center text-muted py-4">لا توجد بيانات مطابقة للفلتر</td></tr>';
@@ -3800,7 +3804,7 @@
       const ageBadge = !hasPaidEver
         ? '<span class="badge bg-danger">لم يدفع بعد</span>'
         : `<span class="badge ${bucket === '60+' ? 'bg-danger' : (bucket === '31-60' ? 'bg-warning text-dark' : 'bg-info text-dark')}">${daysLate} يوم</span>`;
-      return `<tr><td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${s.name}</span></td><td>${s.grade}</td><td>${s.tuitionType}</td><td>${(bal.tuitionDue + bal.transDue).toLocaleString()}</td><td>${(bal.tuitionPaid + bal.transPaid).toLocaleString()}</td><td class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</td><td>${ageBadge}</td><td class="no-print">${waBtn}</td></tr>`;
+      return `<tr><td class="fw-bold"><span class="student-link" onclick="openStudentStatement(${s.row})">${escHtml(s.name)}</span></td><td>${escHtml(s.grade)}</td><td>${escHtml(s.tuitionType)}</td><td>${(bal.tuitionDue + bal.transDue).toLocaleString()}</td><td>${(bal.tuitionPaid + bal.transPaid).toLocaleString()}</td><td class="fw-bold text-danger">${bal.totalRem.toLocaleString()}</td><td>${ageBadge}</td><td class="no-print">${waBtn}</td></tr>`;
     }).join('') || '<tr><td colspan="8" class="text-center text-success py-4">لا يوجد متخلفون عن الدفع حسب الفلتر المحدد</td></tr>';
 
     if (byId('unpaidTablePager')) {
@@ -4378,7 +4382,7 @@
         recCol.classList.toggle('d-none', !showRecent);
         recCol.className = (!canTeacherFin ? 'col-12' : 'col-lg-6') + (showRecent ? '' : ' d-none');
         if (showRecent && byId('dashRecentBody')) {
-          byId('dashRecentBody').innerHTML = visibleTx.map(r => `<tr class="${r.voided ? 'table-secondary text-muted text-decoration-line-through' : ''}"><td><span class="badge ${r.voided ? 'bg-dark' : 'bg-secondary'}">${r.sheetName}</span></td><td>${r.date}</td><td class="fw-bold">${r.teacher}</td><td class="small">${r.summary}</td><td class="no-print">${r.voided ? '<span class="badge bg-secondary">ملغى</span>' : buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">لا توجد حركات</td></tr>';
+          byId('dashRecentBody').innerHTML = visibleTx.map(r => `<tr class="${r.voided ? 'table-secondary text-muted text-decoration-line-through' : ''}"><td><span class="badge ${r.voided ? 'bg-dark' : 'bg-secondary'}">${escHtml(r.sheetName)}</span></td><td>${escHtml(r.date)}</td><td class="fw-bold">${escHtml(r.teacher)}</td><td class="small">${escHtml(r.summary)}</td><td class="no-print">${r.voided ? '<span class="badge bg-secondary">ملغى</span>' : buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">لا توجد حركات</td></tr>';
         }
       }
 
@@ -4551,7 +4555,7 @@
 
     const totalAll = APP_DATA.totalTransactionsCount || (APP_DATA.transactions || []).length;
     byId('logsSummary').innerHTML = `<span>عرض <strong>${pageItems.length}</strong> من <strong>${list.length}</strong> حركة مطابقة</span> <span class="text-muted">(إجمالي السجل: ${totalAll})</span>`;
-    byId('logsTableBody').innerHTML = pageItems.map(r => `<tr class="${r.voided ? 'table-secondary text-muted text-decoration-line-through' : ''}"><td><span class="badge ${r.voided ? 'bg-dark' : 'bg-secondary'}">${r.sheetName}</span></td><td>${r.date}</td><td class="fw-bold">${r.teacher}</td><td>${r.summary}${r.invoiceUrl ? ` <a href="${r.invoiceUrl}" target="_blank" class="badge bg-info text-dark text-decoration-none">📎 فاتورة</a>` : ''}</td><td class="small text-muted">${r.by || '—'}</td><td class="no-print">${r.voided ? '<span class="badge bg-secondary">ملغى</span>' : buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد حركات مطابقة</td></tr>';
+    byId('logsTableBody').innerHTML = pageItems.map(r => `<tr class="${r.voided ? 'table-secondary text-muted text-decoration-line-through' : ''}"><td><span class="badge ${r.voided ? 'bg-dark' : 'bg-secondary'}">${escHtml(r.sheetName)}</span></td><td>${escHtml(r.date)}</td><td class="fw-bold">${escHtml(r.teacher)}</td><td>${escHtml(r.summary)}${r.invoiceUrl ? ` <a href="${escAttr(r.invoiceUrl)}" target="_blank" rel="noopener noreferrer" class="badge bg-info text-dark text-decoration-none">📎 فاتورة</a>` : ''}</td><td class="small text-muted">${escHtml(r.by || '—')}</td><td class="no-print">${r.voided ? '<span class="badge bg-secondary">ملغى</span>' : buildActionButtons(r.sheetName, r.row, r.isPayment, r.pendingDelete, r.teacher + ' - ' + r.summary)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد حركات مطابقة</td></tr>';
 
     if (byId('logsPager')) {
       byId('logsPager').innerHTML = totalPages > 1
@@ -4587,7 +4591,7 @@
       (fa === 'all' || a.action === fa) &&
       (!q || a.user.toLowerCase().includes(q) || a.action.toLowerCase().includes(q) || a.section.toLowerCase().includes(q) || a.details.toLowerCase().includes(q))
     );
-    tbody.innerHTML = list.map(a => `<tr><td class="text-nowrap">${a.time}</td><td class="fw-bold">${a.user}</td><td>${a.role}</td><td><span class="badge bg-info text-dark">${a.action}</span></td><td>${a.section}</td><td>${a.details}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد سجلات</td></tr>';
+    tbody.innerHTML = list.map(a => `<tr><td class="text-nowrap">${escHtml(a.time)}</td><td class="fw-bold">${escHtml(a.user)}</td><td>${escHtml(a.role)}</td><td><span class="badge bg-info text-dark">${escHtml(a.action)}</span></td><td>${escHtml(a.section)}</td><td>${escHtml(a.details)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted">لا توجد سجلات</td></tr>';
   }
 
   // أزرار التعديل تظهر للمدير فقط — والمحاسبون لديهم "طلب حذف" فقط
@@ -4743,7 +4747,7 @@
             if (p) Object.assign(p, { isoDate: u.isoDate, date: u.date, teacher: u.name, amount: u.amount, method: u.method, notes: u.notes });
           }
         }
-        rerenderActiveViews();
+        rerenderActiveViews(); scheduleSilentRefresh();
       }
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).updatePaymentTransaction(TOKEN, payload);
     return false;
@@ -4778,7 +4782,7 @@
           if (sheetName === 'الدفعات') { const p = (APP_DATA.teacherPayments || []).find(x => x.row === row); if (p) p.pendingDelete = true; }
           if (sheetName === 'سندات الصرف') { const p = (APP_DATA.expenses || []).find(x => x.row === row); if (p) p.pendingDelete = true; }
         }
-        rerenderActiveViews();
+        rerenderActiveViews(); scheduleSilentRefresh();
       }
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).deleteOrRequestTransaction(TOKEN, sheetName, row, summary);
   }
@@ -4868,7 +4872,7 @@
     if (tc) {
       const div = document.createElement('div');
       div.className = 'marmara-toast ' + (isErr ? 'toast-danger' : 'toast-success');
-      div.innerHTML = `<i class="t-ico fa-solid ${isErr ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><div style="flex:1; white-space:pre-line;">${text.replace(/</g, '&lt;')}</div><button type="button" class="t-close" onclick="this.parentElement.remove()">✕</button>`;
+      div.innerHTML = `<i class="t-ico fa-solid ${isErr ? 'fa-circle-exclamation' : 'fa-circle-check'}"></i><div style="flex:1; white-space:pre-line;">${escHtml(text)}</div><button type="button" class="t-close" onclick="this.parentElement.remove()">✕</button>`;
       tc.appendChild(div);
       setTimeout(() => { if (div && div.parentElement) div.remove(); }, isErr ? 7500 : 4800);
       return;
@@ -4894,7 +4898,7 @@
           if (res.tx) {
             APP_DATA.transactions = APP_DATA.transactions || []; APP_DATA.transactions.unshift(res.tx);
             if (res.tx.isSession || res.tx.isAbsence || res.tx.isAdjustment) { APP_DATA.teacherActivity = APP_DATA.teacherActivity || []; APP_DATA.teacherActivity.push(res.tx); }
-            rerenderActiveViews();
+            rerenderActiveViews(); scheduleSilentRefresh();
           }
           else { refreshData(); }
         }
@@ -5099,9 +5103,10 @@
           openWhatsAppUrl(ent ? ent.phone : '', `مؤسسة مرمرة التعليمية\nإشعار صرف مالي (${res.voucherNo || ''})\nالتاريخ: ${payload.date}\nالجهة/الاسم: ${payload.name}\nالمبلغ: ${Number(payload.amount).toLocaleString()} (${payload.method})`);
         }
         byId('expenseForm').reset(); byId('expDept').value = 'الكل'; syncTodayDates(false);
+        onFxCurrencyChange('exp');
         if (byId('expCycleCard')) byId('expCycleCard').classList.add('d-none');
         window.__CURRENT_EXP_CYCLE_REM = null;
-        updateExpEntitiesList(); rerenderActiveViews();
+        updateExpEntitiesList(); rerenderActiveViews(); scheduleSilentRefresh();
       }
       }).withFailureHandler(err => { IN_FLIGHT_SAVE = false; showLoader(false); showAlert(err.message, true); }).addExpense(TOKEN, finalPayload);
     };
@@ -5142,7 +5147,7 @@
     if (EXP_PAGE > totalPagesE) EXP_PAGE = totalPagesE;
     const pageItemsE = combined.slice((EXP_PAGE - 1) * EXP_PER_PAGE, EXP_PAGE * EXP_PER_PAGE);
 
-    byId('expTableBody').innerHTML = pageItemsE.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${e.voucherNo}</span>${e.invoiceUrl ? ` <a href="${e.invoiceUrl}" target="_blank" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة">📎</a>` : ''}</td><td>${e.date}</td><td>${e.dept}</td><td class="fw-bold">${e.name}</td><td>${e.category}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${e.method}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-4">لا توجد سندات صرف</td></tr>';
+    byId('expTableBody').innerHTML = pageItemsE.map(e => `<tr><td><span class="badge ${e.isPayment ? 'bg-info text-dark' : 'bg-light text-dark border'}">${escHtml(e.voucherNo)}</span>${e.invoiceUrl ? ` <a href="${escAttr(e.invoiceUrl)}" target="_blank" rel="noopener noreferrer" class="badge bg-warning text-dark text-decoration-none" title="عرض صورة الفاتورة">📎</a>` : ''}</td><td>${escHtml(e.date)}</td><td>${escHtml(e.dept)}</td><td class="fw-bold">${escHtml(e.name)}</td><td>${escHtml(e.category)}</td><td class="fw-bold text-danger">${e.amount.toLocaleString()}</td><td>${escHtml(e.method)}</td><td class="no-print">${buildActionButtons(e.sheetName, e.row, e.isPayment, e.pendingDelete, e.name + ' - ' + e.amount)}</td></tr>`).join('') || '<tr><td colspan="8" class="text-center text-muted py-4">لا توجد سندات صرف</td></tr>';
 
     if (byId('expTablePager')) {
       byId('expTablePager').innerHTML = totalPagesE > 1
@@ -5177,7 +5182,7 @@
           const tx = (APP_DATA.transactions || []).find(t => t.sheetName === 'سندات الصرف' && t.row === u.row);
           if (tx) Object.assign(tx, { isoDate: u.isoDate, date: u.date, teacher: u.name, dept: u.dept, category: u.category, amount: u.amount, method: u.method, notes: u.notes, summary: u.summary });
         }
-        rerenderActiveViews();
+        rerenderActiveViews(); scheduleSilentRefresh();
       }
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).updateExpenseTransaction(TOKEN, payload);
     return false;
@@ -5291,41 +5296,51 @@
     document.querySelectorAll('.voice-badge').forEach(b => { b.textContent = list.length; b.classList.toggle('d-none', !list.length); });
     const box = byId('voiceDraftsContainer'); if (!box) return;
     if (!list.length) { box.innerHTML = '<div class="col-12 text-center text-muted py-4">لا توجد مسودات صوتية بانتظار المراجعة.</div>'; return; }
-    box.innerHTML = list.map(d => `
+    box.innerHTML = list.map(d => {
+      const k = escAttr(d.id || String(d.row));
+      const domK = String(d.id || d.row).replace(/[^a-zA-Z0-9_-]/g, '_');
+      return `
       <div class="col-md-6"><div class="card p-3 border">
-        <div class="small text-muted mb-2">النص الأصلي: <em>"${d.transcript}"</em></div>
+        <div class="small text-muted mb-2">النص الأصلي: <em>"${escHtml(d.transcript)}"</em></div>
         <div class="row g-2 mb-2">
-          <div class="col-4"><select id="vdType_${d.row}" class="form-select form-select-sm"><option value="صرف" ${d.type === 'صرف' ? 'selected' : ''}>صرف</option><option value="قبض" ${d.type === 'قبض' ? 'selected' : ''}>قبض</option></select></div>
-          <div class="col-4"><input type="date" id="vdDate_${d.row}" class="form-control form-control-sm" value="${d.date}"></div>
-          <div class="col-4"><select id="vdMethod_${d.row}" class="form-select form-select-sm"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
+          <div class="col-4"><select id="vdType_${domK}" class="form-select form-select-sm"><option value="صرف" ${d.type === 'صرف' ? 'selected' : ''}>صرف</option><option value="قبض" ${d.type === 'قبض' ? 'selected' : ''}>قبض</option></select></div>
+          <div class="col-4"><input type="date" id="vdDate_${domK}" class="form-control form-control-sm" value="${escAttr(d.date)}"></div>
+          <div class="col-4"><select id="vdMethod_${domK}" class="form-select form-select-sm"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
         </div>
         <div class="row g-2 mb-2">
-          <div class="col-6"><input type="text" id="vdDept_${d.row}" class="form-control form-control-sm" value="${escAttr(d.department)}" placeholder="القسم"></div>
-          <div class="col-6"><input type="text" id="vdName_${d.row}" class="form-control form-control-sm" value="${escAttr(d.name)}" placeholder="الاسم"></div>
+          <div class="col-6"><input type="text" id="vdDept_${domK}" class="form-control form-control-sm" value="${escAttr(d.department)}" placeholder="القسم"></div>
+          <div class="col-6"><input type="text" id="vdName_${domK}" class="form-control form-control-sm" value="${escAttr(d.name)}" placeholder="الاسم"></div>
         </div>
         <div class="row g-2 mb-3">
-          <div class="col-4"><input type="number" id="vdAmt_${d.row}" class="form-control form-control-sm" value="${d.amount}" placeholder="المبلغ"></div>
-          <div class="col-8"><input type="text" id="vdNotes_${d.row}" class="form-control form-control-sm" value="${escAttr(d.notes)}" placeholder="ملاحظات"></div>
+          <div class="col-4"><input type="number" id="vdAmt_${domK}" class="form-control form-control-sm" value="${Number(d.amount) || 0}" placeholder="المبلغ"></div>
+          <div class="col-8"><input type="text" id="vdNotes_${domK}" class="form-control form-control-sm" value="${escAttr(d.notes)}" placeholder="ملاحظات"></div>
         </div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-sm btn-success flex-grow-1" onclick="approveVoiceDraftItem(${d.row})">✓ اعتماد وترحيل</button>
-          <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVoiceDraftItem(${d.row})">🗑️</button>
+          <button type="button" class="btn btn-sm btn-success flex-grow-1" onclick="approveVoiceDraftItem('${k}', '${domK}')">✓ اعتماد وترحيل</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVoiceDraftItem('${k}', ${Number(d.row) || 0})">🗑️</button>
         </div>
-      </div></div>`).join('');
+      </div></div>`;
+    }).join('');
   }
 
-  function approveVoiceDraftItem(row) {
-    const txData = { type: byId('vdType_' + row).value, date: byId('vdDate_' + row).value, method: byId('vdMethod_' + row).value, department: byId('vdDept_' + row).value, name: byId('vdName_' + row).value, amount: byId('vdAmt_' + row).value, notes: byId('vdNotes_' + row).value };
+  function approveVoiceDraftItem(idOrRow, domK) {
+    const dk = domK || String(idOrRow);
+    const txData = { type: byId('vdType_' + dk).value, date: byId('vdDate_' + dk).value, method: byId('vdMethod_' + dk).value, department: byId('vdDept_' + dk).value, name: byId('vdName_' + dk).value, amount: byId('vdAmt_' + dk).value, notes: byId('vdNotes_' + dk).value };
     showLoader(true);
     google.script.run.withSuccessHandler(res => { showLoader(false); showAlert(res.message, !res.success); if (res.success) refreshData(); })
-      .withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).approveVoiceDraft(TOKEN, row, txData);
+      .withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).approveVoiceDraft(TOKEN, idOrRow, txData);
   }
 
-  function deleteVoiceDraftItem(row) {
+  function deleteVoiceDraftItem(idOrRow, origRow) {
     if (!confirm('حذف هذه المسودة الصوتية؟')) return;
     showLoader(true);
-    google.script.run.withSuccessHandler(() => { showLoader(false); APP_DATA.voiceDrafts = (APP_DATA.voiceDrafts || []).filter(x => x.row !== row); renderVoiceDrafts(); })
-      .withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).deleteVoiceDraft(TOKEN, row);
+    google.script.run.withSuccessHandler(() => {
+      showLoader(false);
+      APP_DATA.voiceDrafts = (APP_DATA.voiceDrafts || [])
+        .filter(x => (x.id ? String(x.id) !== String(idOrRow) : x.row !== origRow))
+        .map(x => (origRow && x.row > origRow) ? { ...x, row: x.row - 1 } : x);
+      renderVoiceDrafts();
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).deleteVoiceDraft(TOKEN, idOrRow);
   }
 
   function runClearHourlyAgreedSessions() {
@@ -6620,6 +6635,7 @@
 
   function submitFamilyPay(e) {
     if (e) e.preventDefault();
+    if (IN_FLIGHT_SAVE) return false;
     const valid = FAMILY_PAY_ITEMS.filter(it => (Number(it.amount) || 0) > 0);
     if (!valid.length) return showAlert('أضف طالباً واحداً على الأقل بمبلغ أكبر من صفر.', true);
     const payload = { date: byId('fpDate').value, period: byId('fpPeriod').value, method: byId('fpMethod').value, notes: byId('fpNotes').value, items: valid };
@@ -6640,7 +6656,7 @@
           const lines = valid.map(it => `• ${it.student} (${it.payType}): ${Number(it.amount).toLocaleString()}$`).join('\n');
           openWhatsAppUrl(waPhone, `مؤسسة مرمرة التعليمية\nإيصال قبض عائلي رقم: ${res.receiptNo}\nالتاريخ: ${payload.date}\n${lines}\nالإجمالي المقبوض: ${Number(res.totalAmount).toLocaleString()}$ (${payload.method})\nشكراً لتعاونكم.`);
         };
-        new bootstrap.Modal(byId('receiptModal')).show();
+        bootstrap.Modal.getOrCreateInstance(byId('receiptModal')).show();
         FAMILY_PAY_ITEMS = [];
         renderFamilyItemsBox();
         refreshData();
@@ -6776,6 +6792,7 @@
   }
 
   function openWaSettingsModal() {
+    if (!(CURRENT_USER && CURRENT_USER.role === 'مدير')) return showAlert('تعديل إعدادات النظام وقالب واتساب مخصص للمدير فقط.', true);
     const cfg = (APP_DATA && APP_DATA.appSettings) || {};
     byId('setAcadStart').value = cfg.academicStartMonth || '2026-09';
     byId('setShamName').value = cfg.shamCashName || 'مؤسسة مرمرة التعليمية';
@@ -6976,11 +6993,11 @@
         <div class="d-flex align-items-center gap-2">
           <i class="fa-solid ${m.icon}" style="color:var(--accent); width:20px; text-align:center;"></i>
           <div>
-            <div class="fw-bold small">${m.title}</div>
-            <div class="text-muted" style="font-size:0.76rem;">${m.sub}</div>
+            <div class="fw-bold small">${escHtml(m.title)}</div>
+            <div class="text-muted" style="font-size:0.76rem;">${escHtml(m.sub)}</div>
           </div>
         </div>
-        <span class="badge bg-primary">${m.badge}</span>
+        <span class="badge bg-primary">${escHtml(m.badge)}</span>
       </div>`).join('');
   }
 
