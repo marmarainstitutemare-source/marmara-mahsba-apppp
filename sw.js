@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marmara-erp-v5-offline-2026-12';
+const CACHE_NAME = 'marmara-erp-v6-tr-prorata-2026-12';
 const CORE_ASSETS = [
   './',
   './index.html',
