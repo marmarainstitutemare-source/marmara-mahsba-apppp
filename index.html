@@ -1058,6 +1058,52 @@
       font-size: 1.25rem;
       flex-shrink: 0;
     }
+    /* شريط وضع عدم الاتصال والمزامنة التلقائية */
+    #offlineStatusBar {
+      border-radius: 13px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-right: 5px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    #offlineStatusBar.off-mode-offline {
+      background: #FFF8E6;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-right: 5px solid #D97706;
+      color: #78350F;
+    }
+    #offlineStatusBar.off-mode-pending {
+      background: #EBF8FA;
+      border: 1px solid rgba(0, 168, 181, 0.4);
+      border-right: 5px solid var(--accent);
+      color: var(--primary);
+    }
+    #offlineStatusBar.off-mode-conflict {
+      background: #FEF2F2;
+      border: 1px solid rgba(201, 42, 62, 0.45);
+      border-right: 5px solid var(--danger);
+      color: #991B1B;
+    }
+    [data-theme="dark"] #offlineStatusBar.off-mode-offline {
+      background: rgba(217, 119, 6, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #FDE68A;
+    }
+    [data-theme="dark"] #offlineStatusBar.off-mode-pending {
+      background: rgba(0, 200, 215, 0.14);
+      border-color: rgba(0, 200, 215, 0.4);
+      color: #CFFAFE;
+    }
+    [data-theme="dark"] #offlineStatusBar.off-mode-conflict {
+      background: rgba(242, 92, 110, 0.16);
+      border-color: rgba(242, 92, 110, 0.45);
+      color: #FECACA;
+    }
     .print-header { display: none; }
     @media print {
       .no-print { display: none !important; }
@@ -1142,6 +1188,10 @@
       <button type="button" id="themeToggleBtn" class="nav-icon-btn" title="تبديل الوضع الليلي / النهاري" onclick="toggleThemeMode()">
         <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
       </button>
+      <button type="button" id="offlineNavBtn" class="nav-icon-btn d-none" title="حالة الاتصال والعمليات بانتظار المزامنة" onclick="OfflineSync.openModal()">
+        <i id="offlineNavIcon" class="fa-solid fa-wifi"></i>
+        <span id="offlineNavCount" class="badge bg-warning text-dark d-none" style="font-size:0.7rem;">0</span>
+      </button>
       <span id="syncIndicator" class="badge bg-info text-dark d-none" style="font-size:0.74rem;"><i class="fa-solid fa-rotate fa-spin"></i> تحديث...</span>
       <span id="userDisplay" class="user-pill d-none d-sm-inline-flex"></span>
       <button type="button" onclick="logout()" class="btn btn-sm btn-outline-light" style="border-radius:10px; border-color:rgba(255,255,255,0.3);"><i class="fa-solid fa-right-from-bracket me-1"></i> <span class="d-none d-sm-inline">خروج</span></button>
@@ -1167,6 +1217,16 @@
       </div>
 
       <div id="alertBox" class="alert d-none no-print" role="alert"></div>
+      <div id="offlineStatusBar" class="d-none no-print off-mode-offline">
+        <div class="d-flex align-items-center gap-2 small fw-bold">
+          <i id="offlineBarIcon" class="fa-solid fa-cloud-slash fs-6"></i>
+          <span id="offlineBarText">وضع عدم الاتصال بالإنترنت</span>
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+          <button type="button" id="offlineSyncNowBtn" class="btn btn-sm btn-marmara d-none" onclick="OfflineSync.syncNow(false)"><i class="fa-solid fa-arrows-rotate me-1"></i> مزامنة الآن</button>
+          <button type="button" id="offlineShowQueueBtn" class="btn btn-sm btn-outline-secondary d-none" onclick="OfflineSync.openModal()"><i class="fa-solid fa-list-ul me-1"></i> عرض المعلّقة (<span id="offlineBarCount">0</span>)</button>
+        </div>
+      </div>
 
       <!-- 1. الرئيسية -->
       <div id="tab-dashboard" class="tab-section">
@@ -2970,6 +3030,26 @@
   </div>
 </div>
 
+<!-- نافذة إدارة العمليات المحفوظة أوفلاين والمزامنة -->
+<div class="modal fade" id="offlineQueueModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-marmara text-white py-2">
+        <h6 class="modal-title fw-bold"><i class="fa-solid fa-cloud-arrow-up me-1" style="color:var(--gold);"></i> العمليات المحفوظة أوفلاين والمزامنة التلقائية</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="offlineModalConnStatus" class="alert alert-info py-2 small mb-3"></div>
+        <div id="offlineQueueList" class="d-flex flex-column gap-2"></div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" id="offlineModalSyncBtn" class="btn btn-sm btn-marmara" onclick="OfflineSync.syncNow(false)"><i class="fa-solid fa-arrows-rotate me-1"></i> مزامنة الكل الآن</button>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js" crossorigin="anonymous" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js';document.head.appendChild(s);"></script>
 <script>
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxZLulUPNIywQ_SIPR5a67IWvZ-AdkMVnPKKMed11WcAo3Tx-wDxhdxTUnjOrXpn8cxPQ/exec';
@@ -2996,6 +3076,719 @@
     alert('تم حفظ رابط الخادم بنجاح! يمكنك الآن تسجيل الدخول.');
   }
 
+  // =========================================================
+  // --- محرك العمل بدون إنترنت والمزامنة التلقائية (IndexedDB + Auto-Sync) ---
+  // =========================================================
+  const OfflineSync = (() => {
+    const DB_NAME = 'MarmaraOfflineDB_v1';
+    const STORE_NAME = 'pending_ops';
+    const QUEUEABLE_FNS = new Set([
+      'addStudentPayment', 'addFamilyPayment', 'addExpense', 'addSession',
+      'addAbsence', 'addAdjustment', 'addFuelLog', 'setTransportPaymentStatus',
+      'processVoiceTextDraft', 'addBoxTransfer', 'saveDailyClosing', 'addStaffAdvance'
+    ]);
+    const FN_LABELS = {
+      addStudentPayment: 'قبض طالب / روضة',
+      addFamilyPayment: 'قبض عائلي (أخوة)',
+      addExpense: 'سند صرف مالي',
+      addSession: 'تسجيل حصص معلم',
+      addAbsence: 'تسجيل غياب وبديل',
+      addAdjustment: 'خصم / مكافأة معلم',
+      addFuelLog: 'تعبئة مازوت',
+      setTransportPaymentStatus: 'قبض مواصلات شهرية',
+      processVoiceTextDraft: 'مسودة صوتية',
+      addBoxTransfer: 'تحويل بين الصناديق',
+      saveDailyClosing: 'إغلاق يومي',
+      addStaffAdvance: 'سلفة مقسطة'
+    };
+
+    let dbPromise = null;
+    let memItems = [];
+    let isSyncing = false;
+    let syncTimer = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+      return dbPromise;
+    }
+
+    async function loadAllFromDB() {
+      const db = await openDB();
+      if (!db) return memItems;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            const list = Array.isArray(req.result) ? req.result : [];
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            memItems = list;
+            resolve(list);
+          };
+          req.onerror = () => resolve(memItems);
+        } catch (e) { resolve(memItems); }
+      });
+    }
+
+    async function putInDB(item) {
+      const idx = memItems.findIndex(x => x.id === item.id);
+      if (idx >= 0) memItems[idx] = item; else memItems.push(item);
+      memItems.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      const db = await openDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(item);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function deleteFromDB(id) {
+      memItems = memItems.filter(x => x.id !== id);
+      const db = await openDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      });
+    }
+
+    function genTxId() {
+      const rnd = Math.random().toString(36).slice(2, 8).toUpperCase();
+      return 'TX-' + Date.now().toString(36).toUpperCase() + '-' + rnd;
+    }
+
+    function fmtLocalDmy(iso) {
+      const s = String(iso || '');
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    function isQueueableCall(fnName, args) {
+      if (!QUEUEABLE_FNS.has(fnName)) return false;
+      if (fnName === 'setTransportPaymentStatus') {
+        const p = args && args[1];
+        return !!(p && p.paid === true);
+      }
+      return true;
+    }
+
+    function getCurrentOwner() {
+      return (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.username) ? String(CURRENT_USER.username) : '';
+    }
+
+    function getMyItems() {
+      const owner = getCurrentOwner();
+      if (!owner) return memItems;
+      return memItems.filter(it => !it.ownerUsername || it.ownerUsername === owner);
+    }
+
+    function summarizeCall(fnName, args) {
+      try {
+        if (fnName === 'addStudentPayment') {
+          const sec = args[1] === 'kg' ? 'روضة' : 'طلاب';
+          const p = args[2] || {};
+          return `${sec}: ${p.student || ''} — ${p.payType || ''} (${Number(p.amount || 0).toLocaleString()} $ - ${p.method || 'نقدي'})`;
+        }
+        if (fnName === 'addFamilyPayment') {
+          const sec = args[1] === 'kg' ? 'روضة' : 'طلاب';
+          const p = args[2] || {};
+          const items = Array.isArray(p.items) ? p.items : [];
+          const tot = items.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          return `عائلي (${sec}): ${items.map(x => x.student).join('، ')} — الإجمالي ${tot.toLocaleString()} $`;
+        }
+        if (fnName === 'addExpense') {
+          const p = args[1] || {};
+          return `[${p.dept || ''}] ${p.name || ''} — ${Number(p.amount || 0).toLocaleString()} $ (${p.method || 'نقدي'})${p.receiptImageBase64 ? ' + صورة فاتورة' : ''}`;
+        }
+        if (fnName === 'addSession') {
+          const p = args[1] || {};
+          return `${p.teacher || ''} — منفذة: ${p.sessions || 0} | إضافية: ${p.extra || 0} (${p.date || ''})`;
+        }
+        if (fnName === 'addAbsence') {
+          const p = args[1] || {};
+          return `${p.absentTeacher || ''} — غياب: ${p.absSessions || 0} (${p.subStatus || ''})`;
+        }
+        if (fnName === 'addAdjustment') {
+          const p = args[1] || {};
+          return `${p.teacher || ''} — ${p.type || ''}: ${Number(p.amount || 0).toLocaleString()} $ (${p.reason || ''})`;
+        }
+        if (fnName === 'addFuelLog') {
+          const p = args[1] || {};
+          const tot = Math.round((Number(p.liters) || 0) * (Number(p.price) || 0) * 100) / 100;
+          return `${p.driver || (CURRENT_USER ? CURRENT_USER.fullName : '')} — ${p.liters || 0} لتر = ${tot.toLocaleString()} ${p.currency || 'ل.س'}`;
+        }
+        if (fnName === 'setTransportPaymentStatus') {
+          const p = args[1] || {};
+          return `${p.student || ''} — مواصلات شهر ${p.month || ''} (${Number(p.amount || 0).toLocaleString()} $)`;
+        }
+        if (fnName === 'processVoiceTextDraft') {
+          return String(args[1] || '').slice(0, 70);
+        }
+        if (fnName === 'addBoxTransfer') {
+          const p = args[1] || {};
+          return `من ${p.fromBox || ''} — ${Number(p.amount || 0).toLocaleString()} $`;
+        }
+        if (fnName === 'saveDailyClosing') {
+          return `${args[1] || ''} بتاريخ ${args[2] || ''} — نقدي: ${Number(args[3] || 0).toLocaleString()} | شام كاش: ${Number(args[4] || 0).toLocaleString()}`;
+        }
+        if (fnName === 'addStaffAdvance') {
+          const p = args[1] || {};
+          return `${p.name || ''} — ${Number(p.total || 0).toLocaleString()} $ (${p.installments || 1} أقساط)`;
+        }
+      } catch (e) {}
+      return FN_LABELS[fnName] || fnName;
+    }
+
+    function buildOptimisticResult(fnName, args, tempNo, negRow) {
+      const uName = (typeof CURRENT_USER !== 'undefined' && CURRENT_USER && CURRENT_USER.fullName) ? CURRENT_USER.fullName : '';
+      const todayIso = (typeof APP_DATA !== 'undefined' && APP_DATA && APP_DATA.today) ? APP_DATA.today : getDamascusNowInfo().today;
+      const curTime = nowTimeStr();
+
+      if (fnName === 'addStudentPayment') {
+        const sec = args[1], p = args[2] || {};
+        const sheetName = sec === 'kg' ? 'قبض الروضة' : 'قبض الطلاب';
+        const amt = Number(p.amount) || 0;
+        const isoD = p.date || todayIso;
+        const rec = { row: negRow, isoDate: isoD, date: fmtLocalDmy(isoD), student: String(p.student || '').trim(), payType: p.payType || 'قسط دراسي', period: p.period || '', amount: amt, method: p.method || 'نقدي', notes: ((p.notes || '') + ' [أوفلاين]').trim(), by: uName, receiptNo: tempNo, voided: false, pendingDelete: false, isOfflinePending: true };
+        const tx = { sheetName, row: negRow, isoDate: isoD, date: rec.date, teacher: rec.student, summary: `${rec.payType} (${rec.period}): ${amt} (${rec.method}) [${tempNo}]`, pendingDelete: false, voided: false, isPayment: true, txKind: 'قبض', payType: rec.payType, period: rec.period, amount: amt, method: rec.method, notes: rec.notes, by: uName, receiptNo: tempNo, isOfflinePending: true };
+        return { success: true, offlineQueued: true, receiptNo: tempNo, message: `لا يوجد إنترنت — تم حفظ الدفعة محلياً (${tempNo}) وستُزامن تلقائياً فور عودة الاتصال.`, record: rec, tx: tx };
+      }
+
+      if (fnName === 'addFamilyPayment') {
+        const sec = args[1], p = args[2] || {};
+        const sheetName = sec === 'kg' ? 'قبض الروضة' : 'قبض الطلاب';
+        const items = Array.isArray(p.items) ? p.items : [];
+        const isoD = p.date || todayIso;
+        let totalAmount = 0;
+        const records = [], txs = [];
+        items.forEach((it, idx) => {
+          const amt = Number(it.amount) || 0;
+          totalAmount += amt;
+          const rRow = negRow - idx;
+          const rec = { row: rRow, isoDate: isoD, date: fmtLocalDmy(isoD), student: String(it.student || '').trim(), payType: it.payType || 'قسط دراسي', period: p.period || '', amount: amt, method: p.method || 'نقدي', notes: ((p.notes || '') + ' [أوفلاين عائلي]').trim(), by: uName, receiptNo: tempNo, voided: false, pendingDelete: false, isOfflinePending: true };
+          const tx = { sheetName, row: rRow, isoDate: isoD, date: rec.date, teacher: rec.student, summary: `${rec.payType} (${rec.period}): ${amt} (${rec.method}) [${tempNo}]`, pendingDelete: false, voided: false, isPayment: true, txKind: 'قبض', payType: rec.payType, period: rec.period, amount: amt, method: rec.method, notes: rec.notes, by: uName, receiptNo: tempNo, isOfflinePending: true };
+          records.push(rec); txs.push(tx);
+        });
+        return { success: true, offlineQueued: true, receiptNo: tempNo, totalAmount: totalAmount, records, txs, message: `لا يوجد إنترنت — تم حفظ الإيصال العائلي محلياً (${tempNo}) وسيُزامن تلقائياً فور عودة الاتصال.` };
+      }
+
+      if (fnName === 'addExpense') {
+        const p = args[1] || {};
+        const amt = Number(p.amount) || 0;
+        const isoD = p.date || todayIso;
+        const isTeacher = (p.dept === 'معلمو العقود' || p.dept === 'معلمو الساعات');
+        const notesTxt = ((p.notes || '') + ' [أوفلاين]').trim();
+        if (isTeacher) {
+          const tpRec = { row: negRow, isoDate: isoD, date: fmtLocalDmy(isoD), teacher: String(p.name || '').trim(), amount: amt, method: p.method || 'نقدي', notes: notesTxt, by: uName, pendingDelete: false, isOfflinePending: true };
+          const tx = { sheetName: 'الدفعات', row: negRow, isoDate: isoD, date: tpRec.date, teacher: tpRec.teacher, summary: `دفعة معلم: ${amt} (${tpRec.method}) [${tempNo}]`, isPayment: true, txKind: 'صرف', amount: amt, method: tpRec.method, notes: notesTxt, by: uName, isOfflinePending: true };
+          return { success: true, offlineQueued: true, isTeacherPayment: true, voucherNo: tempNo, teacherPayRecord: tpRec, tx, message: `لا يوجد إنترنت — تم حفظ دفعة المعلم محلياً (${tempNo}) وستُزامن تلقائياً فور عودة الاتصال.` };
+        }
+        const rec = { row: negRow, voucherNo: tempNo, isoDate: isoD, date: fmtLocalDmy(isoD), dept: p.dept || 'المؤسسة', name: String(p.name || '').trim(), category: p.category || '', amount: amt, method: p.method || 'نقدي', notes: notesTxt, by: uName, cycleKey: p.cycleKey || '', invoiceUrl: '', voided: false, pendingDelete: false, isOfflinePending: true };
+        const tx = { sheetName: 'سندات الصرف', row: negRow, isoDate: isoD, date: rec.date, teacher: rec.name, summary: `صرف [${rec.dept}] ${rec.category ? '(' + rec.category + ') ' : ''}: ${amt} (${rec.method}) [${tempNo}]`, isExpense: true, txKind: 'صرف', voucherNo: tempNo, dept: rec.dept, category: rec.category, amount: amt, method: rec.method, notes: notesTxt, by: uName, isOfflinePending: true };
+        return { success: true, offlineQueued: true, isTeacherPayment: false, voucherNo: tempNo, record: rec, tx, message: `لا يوجد إنترنت — تم حفظ سند الصرف محلياً (${tempNo}) وسيُزامن تلقائياً فور عودة الاتصال.` };
+      }
+
+      if (fnName === 'addSession') {
+        const p = args[1] || {};
+        const isoD = p.date || todayIso;
+        const tx = { sheetName: 'تسجيل الحصص', row: negRow, isoDate: isoD, date: fmtLocalDmy(isoD), teacher: String(p.teacher || '').trim(), summary: `حصص منفذة: ${Number(p.sessions) || 0} | إضافية: ${Number(p.extra) || 0} [أوفلاين]`, isSession: true, by: uName, isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: 'لا يوجد إنترنت — تم حفظ الحصص محلياً وستُزامن تلقائياً فور عودة الاتصال.', tx };
+      }
+
+      if (fnName === 'addAbsence') {
+        const p = args[1] || {};
+        const isoD = p.date || todayIso;
+        const tx = { sheetName: 'الغياب والبدلاء', row: negRow, isoDate: isoD, date: fmtLocalDmy(isoD), teacher: String(p.absentTeacher || '').trim(), summary: `غياب: ${Number(p.absSessions) || 0} (${p.subStatus || ''}) [أوفلاين]`, isAbsence: true, by: uName, isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: 'لا يوجد إنترنت — تم حفظ الغياب محلياً وسيُزامن تلقائياً فور عودة الاتصال.', tx };
+      }
+
+      if (fnName === 'addAdjustment') {
+        const p = args[1] || {};
+        const isoD = p.date || todayIso;
+        const tx = { sheetName: 'الخصومات والمكافآت', row: negRow, isoDate: isoD, date: fmtLocalDmy(isoD), teacher: String(p.teacher || '').trim(), summary: `${p.type || ''}: ${Number(p.amount) || 0} (${p.reason || ''}) [أوفلاين]`, isAdjustment: true, by: uName, isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: 'لا يوجد إنترنت — تم حفظ الحركة محلياً وستُزامن تلقائياً فور عودة الاتصال.', tx };
+      }
+
+      if (fnName === 'addFuelLog') {
+        const p = args[1] || {};
+        const l = Number(p.liters) || 0, pr = Number(p.price) || 0;
+        const tot = Math.round(l * pr * 100) / 100;
+        const cur = p.currency || 'ل.س';
+        const drv = String(p.driver || uName || '').trim();
+        const rec = { row: negRow, opNo: tempNo, date: fmtLocalDmy(todayIso), isoDate: todayIso, month: todayIso.slice(0, 7), dateTime: `${fmtLocalDmy(todayIso)} ${curTime}`, driver: drv, liters: l, price: pr, total: tot, currency: cur, status: 'بانتظار المزامنة (أوفلاين)', details: 'محفوظة على الجهاز بانتظار الإنترنت', isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: `لا يوجد إنترنت — تم حفظ تعبئة المازوت محلياً (${tempNo}) وستُزامن تلقائياً فور عودة الاتصال.`, record: rec };
+      }
+
+      if (fnName === 'setTransportPaymentStatus') {
+        const p = args[1] || {};
+        const amt = Number(p.amount) || 0;
+        const rec = { row: negRow, isoDate: todayIso, date: fmtLocalDmy(todayIso), student: String(p.student || '').trim(), payType: 'مواصلات', period: p.month || '', amount: amt, method: p.method || 'نقدي', notes: '[أوفلاين]', by: uName, receiptNo: tempNo, voided: false, pendingDelete: false, isOfflinePending: true };
+        const tx = { sheetName: 'قبض الطلاب', row: negRow, isoDate: todayIso, date: rec.date, teacher: rec.student, summary: `مواصلات (${rec.period}): ${amt} (${rec.method}) [${tempNo}]`, isPayment: true, txKind: 'قبض', payType: 'مواصلات', period: rec.period, amount: amt, method: rec.method, notes: rec.notes, by: uName, receiptNo: tempNo, isOfflinePending: true };
+        return { success: true, offlineQueued: true, source: 'stpay', receiptNo: tempNo, month: rec.period, student: rec.student, amount: amt, record: rec, tx, message: `لا يوجد إنترنت — تم حفظ قبض المواصلات محلياً (${tempNo}) وسيُزامن تلقائياً.` };
+      }
+
+      if (fnName === 'processVoiceTextDraft') {
+        const txt = String(args[1] || '').trim();
+        const rec = { row: negRow, id: tempNo, date: todayIso, type: 'صرف', department: 'المؤسسة', name: 'بانتظار المزامنة', amount: 0, notes: txt, transcript: txt, isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: 'لا يوجد إنترنت — تم حفظ المسودة محلياً وستُزامن تلقائياً.', record: rec };
+      }
+
+      if (fnName === 'addBoxTransfer') {
+        const p = args[1] || {};
+        const isoD = p.date || todayIso;
+        const fromBox = p.fromBox || 'شام كاش';
+        const toBox = fromBox === 'نقدي' ? 'شام كاش' : 'نقدي';
+        const rec = { row: negRow, isoDate: isoD, date: fmtLocalDmy(isoD), fromBox, toBox, amount: Number(p.amount) || 0, notes: ((p.notes || '') + ' [أوفلاين]').trim(), isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: 'لا يوجد إنترنت — تم حفظ التحويل محلياً وسيُزامن تلقائياً.', record: rec };
+      }
+
+      if (fnName === 'saveDailyClosing') {
+        const secLbl = args[1] || '', dStr = args[2] || todayIso, cashV = Number(args[3]) || 0, shamV = Number(args[4]) || 0, actRaw = args[5];
+        const hasAct = actRaw !== '' && actRaw !== null && actRaw !== undefined;
+        const actV = hasAct ? Number(actRaw) : null;
+        const rec = { row: negRow, date: fmtLocalDmy(dStr), isoDate: dStr, time: curTime + ' (أوفلاين)', section: secLbl, cash: cashV, sham: shamV, total: cashV + shamV, actualCash: actV, cashDiff: hasAct ? Math.round((actV - cashV) * 100) / 100 : null, user: uName, isOfflinePending: true };
+        return { success: true, offlineQueued: true, message: `لا يوجد إنترنت — تم حفظ الإغلاق اليومي (${secLbl}) محلياً وسيُزامن تلقائياً.`, record: rec };
+      }
+
+      if (fnName === 'addStaffAdvance') {
+        return { success: true, offlineQueued: true, message: `لا يوجد إنترنت — تم حفظ السلفة المقسطة محلياً (${tempNo}) وستُزامن تلقائياً.` };
+      }
+
+      return { success: true, offlineQueued: true, message: 'لا يوجد إنترنت — تم حفظ العملية محلياً وستُزامن تلقائياً.' };
+    }
+
+    async function enqueue(fnName, args, existingTxId) {
+      const id = existingTxId || genTxId();
+      const tempNo = 'OFF-' + String(Date.now()).slice(-5);
+      const negRow = -(Math.floor(Date.now() % 800000000) + Math.floor(Math.random() * 900) + 10);
+      const safeArgs = JSON.parse(JSON.stringify(args));
+      const optimistic = buildOptimisticResult(fnName, safeArgs, tempNo, negRow);
+      const item = {
+        id,
+        tempNo,
+        negRow,
+        fn: fnName,
+        args: safeArgs,
+        ownerUsername: getCurrentOwner(),
+        label: FN_LABELS[fnName] || fnName,
+        summary: summarizeCall(fnName, safeArgs),
+        createdAt: Date.now(),
+        createdTime: fmtLocalDmy(getDamascusNowInfo().today) + ' ' + nowTimeStr(),
+        status: 'pending',
+        errorMessage: '',
+        isDuplicateConflict: false,
+        optimistic
+      };
+      await putInDB(item);
+      refreshUI();
+      return optimistic;
+    }
+
+    function overlayPendingOntoAppData() {
+      if (typeof APP_DATA === 'undefined' || !APP_DATA) return;
+      const items = getMyItems();
+      if (!items.length) return;
+      items.forEach(it => {
+        const res = it.optimistic;
+        if (!res) return;
+        const pushUnique = (arr, obj, keyFn) => {
+          if (!obj) return;
+          const k = keyFn(obj);
+          if (!arr.some(x => keyFn(x) === k)) arr.push(obj);
+        };
+        const unshiftUnique = (arr, obj, keyFn) => {
+          if (!obj) return;
+          const k = keyFn(obj);
+          if (!arr.some(x => keyFn(x) === k)) arr.unshift(obj);
+        };
+        if (it.fn === 'addStudentPayment') {
+          const sec = it.args[1];
+          const target = sec === 'kg' ? (APP_DATA.kgPayments = APP_DATA.kgPayments || []) : (APP_DATA.stPayments = APP_DATA.stPayments || []);
+          pushUnique(target, res.record, x => x.row);
+          unshiftUnique((APP_DATA.transactions = APP_DATA.transactions || []), res.tx, x => x.sheetName + '_' + x.row);
+        } else if (it.fn === 'addFamilyPayment') {
+          const sec = it.args[1];
+          const target = sec === 'kg' ? (APP_DATA.kgPayments = APP_DATA.kgPayments || []) : (APP_DATA.stPayments = APP_DATA.stPayments || []);
+          (res.records || []).forEach(r => pushUnique(target, r, x => x.row));
+          (res.txs || []).forEach(t => unshiftUnique((APP_DATA.transactions = APP_DATA.transactions || []), t, x => x.sheetName + '_' + x.row));
+        } else if (it.fn === 'addExpense') {
+          if (res.isTeacherPayment) pushUnique((APP_DATA.teacherPayments = APP_DATA.teacherPayments || []), res.teacherPayRecord, x => x.row);
+          else pushUnique((APP_DATA.expenses = APP_DATA.expenses || []), res.record, x => x.row);
+          unshiftUnique((APP_DATA.transactions = APP_DATA.transactions || []), res.tx, x => x.sheetName + '_' + x.row);
+        } else if (it.fn === 'addSession' || it.fn === 'addAbsence' || it.fn === 'addAdjustment') {
+          unshiftUnique((APP_DATA.transactions = APP_DATA.transactions || []), res.tx, x => x.sheetName + '_' + x.row);
+        } else if (it.fn === 'addFuelLog') {
+          unshiftUnique((APP_DATA.fuelLogs = APP_DATA.fuelLogs || []), res.record, x => x.row);
+        } else if (it.fn === 'setTransportPaymentStatus') {
+          pushUnique((APP_DATA.stPayments = APP_DATA.stPayments || []), res.record, x => x.row);
+          unshiftUnique((APP_DATA.transactions = APP_DATA.transactions || []), res.tx, x => x.sheetName + '_' + x.row);
+        } else if (it.fn === 'processVoiceTextDraft') {
+          pushUnique((APP_DATA.voiceDrafts = APP_DATA.voiceDrafts || []), res.record, x => x.id || x.row);
+        } else if (it.fn === 'addBoxTransfer') {
+          unshiftUnique((APP_DATA.boxTransfers = APP_DATA.boxTransfers || []), res.record, x => x.row);
+        } else if (it.fn === 'saveDailyClosing') {
+          unshiftUnique((APP_DATA.dailyClosings = APP_DATA.dailyClosings || []), res.record, x => x.row);
+        }
+      });
+    }
+
+    function refreshUI() {
+      const online = navigator.onLine !== false;
+      const items = getMyItems();
+      const total = items.length;
+      const conflicts = items.filter(x => x.status === 'conflict').length;
+      const pending = total - conflicts;
+
+      const bar = byId('offlineStatusBar');
+      const navBtn = byId('offlineNavBtn');
+      const navIcon = byId('offlineNavIcon');
+      const navCnt = byId('offlineNavCount');
+
+      if (navBtn) {
+        const showNav = !online || total > 0;
+        navBtn.classList.toggle('d-none', !showNav);
+        if (navIcon) {
+          navIcon.className = !online ? 'fa-solid fa-wifi text-warning' : (conflicts > 0 ? 'fa-solid fa-triangle-exclamation text-danger' : 'fa-solid fa-cloud-arrow-up text-info');
+        }
+        if (navCnt) {
+          navCnt.textContent = total;
+          navCnt.className = 'badge ' + (conflicts > 0 ? 'bg-danger text-white' : 'bg-warning text-dark');
+          navCnt.classList.toggle('d-none', total === 0);
+        }
+      }
+
+      if (bar) {
+        if (online && total === 0 && !isSyncing) {
+          bar.classList.add('d-none');
+        } else {
+          bar.classList.remove('d-none', 'off-mode-offline', 'off-mode-pending', 'off-mode-conflict');
+          const iconEl = byId('offlineBarIcon');
+          const txtEl = byId('offlineBarText');
+          const syncBtn = byId('offlineSyncNowBtn');
+          const listBtn = byId('offlineShowQueueBtn');
+          const cntEl = byId('offlineBarCount');
+          if (cntEl) cntEl.textContent = total;
+
+          if (isSyncing) {
+            bar.classList.add('off-mode-pending');
+            if (iconEl) iconEl.className = 'fa-solid fa-rotate fa-spin fs-6';
+            if (txtEl) txtEl.textContent = `جاري مزامنة (${total}) عملية محفوظة أوفلاين مع الخادم...`;
+            if (syncBtn) syncBtn.classList.add('d-none');
+            if (listBtn) listBtn.classList.toggle('d-none', total === 0);
+          } else if (conflicts > 0) {
+            bar.classList.add('off-mode-conflict');
+            if (iconEl) iconEl.className = 'fa-solid fa-triangle-exclamation fs-6';
+            if (txtEl) txtEl.textContent = `توجد (${conflicts}) عملية تحتاج مراجعة/تأكيد قبل المزامنة` + (pending > 0 ? ` + (${pending}) بانتظار الإرسال` : '');
+            if (syncBtn) syncBtn.classList.toggle('d-none', !online || pending === 0);
+            if (listBtn) listBtn.classList.remove('d-none');
+          } else if (!online) {
+            bar.classList.add('off-mode-offline');
+            if (iconEl) iconEl.className = 'fa-solid fa-wifi fs-6';
+            if (txtEl) txtEl.textContent = total > 0
+              ? `لا يوجد اتصال بالإنترنت — تم حفظ (${total}) عملية محلياً وستُزامن تلقائياً فور عودة النت.`
+              : 'وضع عدم الاتصال (أوفلاين) — يمكنك متابعة القبض والصرف والمازوت وسيتم الحفظ والمزامنة تلقائياً.';
+            if (syncBtn) syncBtn.classList.add('d-none');
+            if (listBtn) listBtn.classList.toggle('d-none', total === 0);
+          } else {
+            bar.classList.add('off-mode-pending');
+            if (iconEl) iconEl.className = 'fa-solid fa-cloud-arrow-up fs-6';
+            if (txtEl) txtEl.textContent = `عاد الاتصال بالإنترنت — لديك (${pending}) عملية بانتظار المزامنة.`;
+            if (syncBtn) syncBtn.classList.remove('d-none');
+            if (listBtn) listBtn.classList.remove('d-none');
+          }
+        }
+      }
+
+      const modalEl = byId('offlineQueueModal');
+      if (modalEl && modalEl.classList.contains('show')) renderModalList();
+    }
+
+    function renderModalList() {
+      const online = navigator.onLine !== false;
+      const items = getMyItems();
+      const statusBox = byId('offlineModalConnStatus');
+      if (statusBox) {
+        statusBox.className = 'alert py-2 small mb-3 ' + (online ? 'alert-success' : 'alert-warning');
+        statusBox.innerHTML = online
+          ? `<i class="fa-solid fa-signal me-1"></i> الاتصال بالإنترنت <strong>متاح الآن</strong> — عدد العمليات في الطابور: <strong>${items.length}</strong>.`
+          : `<i class="fa-solid fa-wifi me-1"></i> <strong>لا يوجد اتصال بالإنترنت حالياً</strong> — جميع العمليات أدناه محفوظة بأمان على جهازك وستُرسل بالترتيب فور عودة الإنترنت.`;
+      }
+      const syncBtn = byId('offlineModalSyncBtn');
+      if (syncBtn) syncBtn.disabled = !online || isSyncing || items.filter(x => x.status !== 'conflict').length === 0;
+
+      const listEl = byId('offlineQueueList');
+      if (!listEl) return;
+      if (!items.length) {
+        listEl.innerHTML = '<div class="text-center text-success py-4 fw-bold"><i class="fa-solid fa-circle-check fs-4 d-block mb-2"></i>جميع العمليات متزامنة مع الخادم بنجاح — لا توجد عمليات معلّقة.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map(it => {
+        const isConf = it.status === 'conflict';
+        const badge = isConf
+          ? '<span class="badge bg-danger">تحتاج قرارك</span>'
+          : '<span class="badge bg-warning text-dark">بانتظار المزامنة</span>';
+        const errHtml = it.errorMessage ? `<div class="small text-danger mt-1 p-2 rounded surface-danger-soft" style="white-space:pre-line;">${escHtml(it.errorMessage)}</div>` : '';
+        const forceBtn = (isConf && it.isDuplicateConflict)
+          ? `<button type="button" class="btn btn-sm btn-warning" onclick="OfflineSync.forceApproveItem('${escAttr(it.id)}')"><i class="fa-solid fa-check me-1"></i> تأكيد الحفظ رغم التكرار</button>`
+          : (isConf ? `<button type="button" class="btn btn-sm btn-outline-primary" onclick="OfflineSync.retryItem('${escAttr(it.id)}')"><i class="fa-solid fa-rotate me-1"></i> إعادة المحاولة</button>` : '');
+        return `
+          <div class="p-3 rounded border" style="border-right:4px solid ${isConf ? 'var(--danger)' : 'var(--accent)'} !important;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
+              <div><strong style="color:var(--primary);">${escHtml(it.label)}</strong> <span class="badge bg-light text-dark border ms-1">${escHtml(it.tempNo)}</span></div>
+              ${badge}
+            </div>
+            <div class="small mb-1">${escHtml(it.summary)}</div>
+            <div class="text-muted" style="font-size:0.75rem;"><i class="fa-regular fa-clock me-1"></i> سُجّلت محلياً: ${escHtml(it.createdTime || '')}</div>
+            ${errHtml}
+            <div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
+              ${forceBtn}
+              <button type="button" class="btn btn-sm btn-outline-danger ms-auto" onclick="OfflineSync.discardItem('${escAttr(it.id)}')"><i class="fa-solid fa-trash-can me-1"></i> حذف من الطابور</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openModal() {
+      loadAllFromDB().then(() => {
+        renderModalList();
+        bootstrap.Modal.getOrCreateInstance(byId('offlineQueueModal')).show();
+      });
+    }
+
+    async function sendRawToGas(fnName, args, clientTxId, timeoutMs) {
+      const apiUrl = getActiveGasUrl();
+      if (!apiUrl) throw Object.assign(new Error('لم يتم ضبط رابط خادم Google Apps Script بعد.'), { isConfigError: true });
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 22000) : null;
+      try {
+        const resp = await fetch(apiUrl, {
+          method: 'POST', mode: 'cors', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn: fnName, args: args, clientTxId: clientTxId || '' }),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (!resp.ok) throw Object.assign(new Error('HTTP ' + resp.status), { isNetworkError: true });
+        const txt = await resp.text();
+        let parsed;
+        try { parsed = JSON.parse(txt); }
+        catch (parseErr) { throw new Error('استجابة غير متوقعة من الخادم. تأكد من نشر Code.gs بنسخة جديدة.'); }
+        return parsed;
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        if (err && (err.name === 'AbortError' || err.name === 'TypeError' || err.isNetworkError || !navigator.onLine)) {
+          err.isNetworkError = true;
+        }
+        throw err;
+      }
+    }
+
+    async function syncNow(silent = false) {
+      if (isSyncing) return;
+      if (!TOKEN || !CURRENT_USER) return;
+      if (navigator.onLine === false) {
+        refreshUI();
+        if (!silent) showAlert('لا يوجد اتصال بالإنترنت حالياً. ستتم المزامنة تلقائياً فور عودة الشبكة.', true);
+        return;
+      }
+      await loadAllFromDB();
+      const pendingList = getMyItems().filter(x => x.status !== 'conflict');
+      if (!pendingList.length) {
+        refreshUI();
+        return;
+      }
+
+      isSyncing = true;
+      refreshUI();
+      let syncedCount = 0;
+      let conflictCount = 0;
+      let stoppedByNetwork = false;
+
+      for (const item of pendingList) {
+        if (navigator.onLine === false) { stoppedByNetwork = true; break; }
+        const callArgs = JSON.parse(JSON.stringify(item.args || []));
+        if (callArgs.length > 0) callArgs[0] = TOKEN;
+        const hasImg = JSON.stringify(callArgs).length > 50000;
+        try {
+          const parsed = await sendRawToGas(item.fn, callArgs, item.id, hasImg ? 40000 : 22000);
+          if (parsed && parsed.ok) {
+            const res = parsed.result;
+            if (res && res.duplicate === true) {
+              item.status = 'conflict';
+              item.isDuplicateConflict = true;
+              item.errorMessage = res.message || 'توجد عملية مشابهة مسجلة مسبقاً.';
+              await putInDB(item);
+              conflictCount++;
+            } else if (res && res.success === false) {
+              item.status = 'conflict';
+              item.isDuplicateConflict = false;
+              item.errorMessage = res.message || 'رفض الخادم هذه العملية.';
+              await putInDB(item);
+              conflictCount++;
+            } else {
+              await deleteFromDB(item.id);
+              syncedCount++;
+            }
+          } else {
+            const errMsg = (parsed && parsed.error) || 'خطأ من الخادم';
+            if (errMsg.includes('انتهت الجلسة')) {
+              isSyncing = false;
+              refreshUI();
+              showAlert('انتهت جلسة الدخول — سجّل دخولك مجدداً لتُستكمل مزامنة العمليات المحفوظة تلقائياً.', true);
+              return;
+            }
+            if (errMsg.includes('النظام مشغول') || errMsg.includes('جاري معالجة نفس العملية')) {
+              stoppedByNetwork = true;
+              break;
+            }
+            item.status = 'conflict';
+            item.isDuplicateConflict = false;
+            item.errorMessage = errMsg;
+            await putInDB(item);
+            conflictCount++;
+          }
+        } catch (err) {
+          if (err && err.isNetworkError) {
+            stoppedByNetwork = true;
+            break;
+          }
+          item.status = 'conflict';
+          item.errorMessage = (err && err.message) || 'تعذرت مزامنة العملية.';
+          await putInDB(item);
+          conflictCount++;
+        }
+      }
+
+      isSyncing = false;
+      await loadAllFromDB();
+      refreshUI();
+
+      if (syncedCount > 0) {
+        showAlert(`تمت مزامنة (${syncedCount}) عملية أوفلاين بنجاح وتحديث الأرقام الرسمية!` + (conflictCount > 0 ? ` (توجد ${conflictCount} عملية تحتاج مراجعتك)` : ''));
+        if (typeof refreshData === 'function') refreshData(true);
+      } else if (conflictCount > 0 && !silent) {
+        showAlert(`توجد (${conflictCount}) عملية معلّقة تحتاج قرارك — افتح نافذة المزامنة لمراجعتها.`, true);
+      } else if (stoppedByNetwork && !silent) {
+        showAlert('الاتصال ما زال غير مستقر — ستُعاد المزامنة تلقائياً فور استقرار الإنترنت.', true);
+      }
+    }
+
+    async function forceApproveItem(id) {
+      await loadAllFromDB();
+      const item = memItems.find(x => x.id === id);
+      if (!item) return;
+      const newArgs = JSON.parse(JSON.stringify(item.args || []));
+      const lastObj = newArgs[newArgs.length - 1];
+      if (lastObj && typeof lastObj === 'object') lastObj.force = true;
+      await deleteFromDB(item.id);
+      const fresh = Object.assign({}, item, {
+        id: genTxId(),
+        args: newArgs,
+        status: 'pending',
+        isDuplicateConflict: false,
+        errorMessage: ''
+      });
+      await putInDB(fresh);
+      refreshUI();
+      syncNow(false);
+    }
+
+    async function retryItem(id) {
+      await loadAllFromDB();
+      const item = memItems.find(x => x.id === id);
+      if (!item) return;
+      item.status = 'pending';
+      item.errorMessage = '';
+      await putInDB(item);
+      refreshUI();
+      syncNow(false);
+    }
+
+    async function discardItem(id) {
+      if (!(await uiConfirm('حذف هذه العملية من طابور المزامنة المحلية نهائياً؟ (لن تُرسل إلى Google Sheets)', { title: 'حذف عملية معلّقة', tone: 'danger', okText: 'حذف من الطابور' }))) return;
+      await deleteFromDB(id);
+      refreshUI();
+      if (typeof refreshData === 'function' && navigator.onLine) refreshData(true);
+    }
+
+    function onUserReady() {
+      loadAllFromDB().then(() => {
+        overlayPendingOntoAppData();
+        refreshUI();
+        if (navigator.onLine !== false && getMyItems().some(x => x.status !== 'conflict')) {
+          setTimeout(() => syncNow(true), 1200);
+        }
+      });
+      if (!syncTimer) {
+        syncTimer = setInterval(() => {
+          if (TOKEN && CURRENT_USER && navigator.onLine !== false && !isSyncing && getMyItems().some(x => x.status !== 'conflict')) {
+            syncNow(true);
+          }
+        }, 30000);
+      }
+    }
+
+    window.addEventListener('online', () => {
+      refreshUI();
+      if (TOKEN && CURRENT_USER) setTimeout(() => syncNow(true), 800);
+    });
+    window.addEventListener('offline', () => {
+      refreshUI();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && TOKEN && CURRENT_USER && navigator.onLine !== false) {
+        loadAllFromDB().then(() => {
+          refreshUI();
+          if (getMyItems().some(x => x.status !== 'conflict')) syncNow(true);
+        });
+      }
+    });
+
+    return {
+      isQueueableCall,
+      genTxId,
+      enqueue,
+      sendRawToGas,
+      syncNow,
+      openModal,
+      refreshUI,
+      overlayPendingOntoAppData,
+      onUserReady,
+      forceApproveItem,
+      retryItem,
+      discardItem,
+      getPendingCount: () => getMyItems().length,
+      loadAll: loadAllFromDB
+    };
+  })();
+
   (function initGasBridge() {
     const isInsideGas = (typeof window.google !== 'undefined' && window.google && window.google.script && window.google.script.run);
     if (isInsideGas) return;
@@ -3017,20 +3810,53 @@
               if (typeof onFailure === 'function') onFailure(err);
               return;
             }
-            fetch(apiUrl, {
-              method: 'POST', mode: 'cors', redirect: 'follow',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ fn: prop, args: args })
-            })
-            .then(async (resp) => {
-              const txt = await resp.text();
-              let parsed;
-              try { parsed = JSON.parse(txt); }
-              catch (parseErr) { throw new Error('استجابة غير متوقعة من الخادم. تأكد من نشر Code.gs بنسخة جديدة مع خيار الوصول (Anyone).'); }
-              if (parsed && parsed.ok) { if (typeof onSuccess === 'function') onSuccess(parsed.result); }
-              else { throw new Error((parsed && parsed.error) || 'حدث خطأ أثناء تنفيذ العملية على الخادم.'); }
-            })
-            .catch((err) => { if (typeof onFailure === 'function') onFailure(err); });
+
+            const canQueue = OfflineSync.isQueueableCall(prop, args);
+            const clientTxId = canQueue ? OfflineSync.genTxId() : '';
+
+            // إذا كان الجهاز مقطوعاً عن الإنترنت مسبقاً
+            if (navigator.onLine === false) {
+              if (canQueue) {
+                OfflineSync.enqueue(prop, args, clientTxId).then((optRes) => {
+                  if (typeof onSuccess === 'function') onSuccess(optRes);
+                });
+              } else {
+                const msg = (prop === 'bootstrapApp' || prop === 'getAppData')
+                  ? 'لا يوجد اتصال بالإنترنت — يتم العمل حالياً على النسخة المحفوظة محلياً.'
+                  : 'هذه العملية تتطلب اتصالاً بالإنترنت لحماية أرصدة النظام. يرجى المحاولة عند عودة الشبكة.';
+                if (typeof onFailure === 'function') onFailure(new Error(msg));
+              }
+              return;
+            }
+
+            const isReadCall = (prop === 'bootstrapApp' || prop === 'getAppData' || prop === 'getTeacherStatement' || prop === 'getAccountantReport' || prop === 'searchTransactions');
+            const hasLargePayload = canQueue && args.some(a => a && typeof a === 'object' && a.receiptImageBase64);
+            const timeoutMs = hasLargePayload ? 38000 : (isReadCall ? 18000 : 22000);
+
+            OfflineSync.sendRawToGas(prop, args, clientTxId, timeoutMs)
+              .then((parsed) => {
+                if (parsed && parsed.ok) {
+                  if (typeof onSuccess === 'function') onSuccess(parsed.result);
+                } else {
+                  throw new Error((parsed && parsed.error) || 'حدث خطأ أثناء تنفيذ العملية على الخادم.');
+                }
+              })
+              .catch((err) => {
+                if (err && err.isNetworkError && canQueue) {
+                  OfflineSync.enqueue(prop, args, clientTxId).then((optRes) => {
+                    if (typeof onSuccess === 'function') onSuccess(optRes);
+                  });
+                  return;
+                }
+                if (err && err.isNetworkError && !canQueue) {
+                  const friendly = (prop === 'bootstrapApp' || prop === 'getAppData')
+                    ? 'تعذر الاتصال بالخادم — تستمر بالعمل على النسخة المحلية.'
+                    : 'انقطع الاتصال بالإنترنت أثناء تنفيذ هذه العملية (تتطلب اتصالاً مباشراً). يرجى إعادة المحاولة عند توفر النت.';
+                  if (typeof onFailure === 'function') onFailure(new Error(friendly));
+                  return;
+                }
+                if (typeof onFailure === 'function') onFailure(err);
+              });
           };
         }
       });
@@ -3223,7 +4049,7 @@
     let t;
     return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
   }
-  const scheduleSilentRefresh = debounce(() => { if (TOKEN && APP_DATA && !IN_FLIGHT_SAVE) refreshData(true); }, 650);
+  const scheduleSilentRefresh = debounce(() => { if (TOKEN && APP_DATA && !IN_FLIGHT_SAVE && navigator.onLine !== false && (!window.OfflineSync || OfflineSync.getPendingCount() === 0)) refreshData(true); }, 650);
 
   function saveLocalCache() {
     if (!APP_DATA || !CURRENT_USER) return;
@@ -3318,10 +4144,12 @@
       auditActEl.innerHTML = '<option value="all">جميع العمليات</option>' + acts.map(a => `<option value="${escAttr(a)}">${a}</option>`).join('');
       auditActEl.value = cur || 'all';
     }
+    if (typeof OfflineSync !== 'undefined') OfflineSync.overlayPendingOntoAppData();
     populateAccountantFilter();
     markAllTabsDirty();
     updateGlobalBadges();
     renderTabIfNeeded(ACTIVE_TAB, true);
+    if (typeof OfflineSync !== 'undefined') OfflineSync.refreshUI();
   }
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -3351,8 +4179,12 @@
           if (res && res.valid && res.user && res.data) {
             CURRENT_USER = res.user;
             applyLoadedAppData(res.data);
-          } else { logout(); }
-        }).withFailureHandler(() => { setSyncBadge(false); }).bootstrapApp(TOKEN);
+            if (typeof OfflineSync !== 'undefined') OfflineSync.onUserReady();
+          } else { logout(true); }
+        }).withFailureHandler(() => {
+          setSyncBadge(false);
+          if (typeof OfflineSync !== 'undefined') OfflineSync.refreshUI();
+        }).bootstrapApp(TOKEN);
       } else {
         showLoader(true);
         google.script.run.withSuccessHandler(res => {
@@ -3404,7 +4236,14 @@
     return false;
   }
 
-  function logout() {
+  async function logout(forceDirect = false) {
+    if (!forceDirect && typeof OfflineSync !== 'undefined') {
+      const pCount = OfflineSync.getPendingCount();
+      if (pCount > 0) {
+        const ok = await uiConfirm(`تنبيه: لديك (${pCount}) عملية محفوظة أوفلاين لم تُزامن مع الخادم بعد!\nستبقى محفوظة بأمان على هذا الجهاز حتى تعيد تسجيل الدخول وتزامنها.\n\nهل تريد تسجيل الخروج الآن؟`, { title: 'عمليات بانتظار المزامنة', tone: 'warning', okText: 'خروج مع حفظ العمليات' });
+        if (!ok) return;
+      }
+    }
     const t = TOKEN;
     safeStorage.remove('marmara_token');
     safeStorage.remove(CACHE_DATA_KEY);
@@ -3416,7 +4255,7 @@
     if (byId('mobileBottomNav')) byId('mobileBottomNav').classList.add('d-none');
     byId('loginScreen').classList.remove('d-none');
     byId('loginPass').value = '';
-    if (t) google.script.run.logoutUser(t);
+    if (t && navigator.onLine !== false) google.script.run.logoutUser(t);
   }
 
   async function runManualBackup() {
@@ -3569,6 +4408,7 @@
     const now = new Date();
     byId('repMonth').value = now.getMonth() + 1; byId('repYear').value = now.getFullYear();
     byId('lockMonth').value = now.getMonth() + 1; byId('lockYear').value = now.getFullYear();
+    if (typeof OfflineSync !== 'undefined') OfflineSync.onUserReady();
     if (!skipFetch) refreshData();
   }
 
@@ -3586,7 +4426,7 @@
     }).withFailureHandler(err => {
       if (!silent) showLoader(false);
       else setSyncBadge(false);
-      if (err && err.message && err.message.includes('انتهت الجلسة')) { alert(err.message); logout(); }
+      if (err && err.message && err.message.includes('انتهت الجلسة')) { alert(err.message); logout(true); }
       else if (!silent) showAlert(err.message || 'حدث خطأ أثناء تحميل البيانات.', true);
     }).getAppData(TOKEN);
   }
@@ -4510,7 +5350,7 @@
     const history = (APP_DATA.dailyClosings || []).filter(c => c.section === sectionLabel).slice(0, 50);
     const isAdminClose = CURRENT_USER && CURRENT_USER.role === 'مدير';
     byId('closingHistoryBody').innerHTML = history.map(c => {
-      const delCell = isAdminClose ? `<td class="no-print"><button type="button" class="btn btn-sm btn-outline-danger" title="حذف الإغلاق" onclick="deleteClosingRow(${c.row})"><i class="fa-solid fa-trash-can"></i></button></td>` : '<td class="no-print">—</td>';
+      const delCell = (Number(c.row) < 0 || c.isOfflinePending) ? '<td class="no-print"><span class="badge bg-warning text-dark">أوفلاين</span></td>' : (isAdminClose ? `<td class="no-print"><button type="button" class="btn btn-sm btn-outline-danger" title="حذف الإغلاق" onclick="deleteClosingRow(${c.row})"><i class="fa-solid fa-trash-can"></i></button></td>` : '<td class="no-print">—</td>');
       const actTxt = (c.actualCash !== null && c.actualCash !== undefined) ? Number(c.actualCash).toLocaleString() : '—';
       const diffTxt = (c.cashDiff !== null && c.cashDiff !== undefined)
         ? (c.cashDiff === 0 ? '<span class="badge bg-success">متطابق ✓</span>' : `<span class="badge ${c.cashDiff < 0 ? 'bg-danger' : 'bg-info text-dark'}">${c.cashDiff > 0 ? '+' : ''}${Number(c.cashDiff).toLocaleString()}</span>`)
@@ -5191,6 +6031,7 @@
 
   // أزرار التعديل تظهر للمدير فقط — والمحاسبون لديهم "طلب حذف" فقط
   function buildActionButtons(sheetName, row, isPayment, pendingDelete, summary) {
+    if (Number(row) < 0) return '<span class="badge bg-warning text-dark"><i class="fa-solid fa-cloud-arrow-up"></i> أوفلاين</span>';
     if (pendingDelete) return '<span class="badge bg-warning text-dark">بانتظار الموافقة</span>';
     const isAdmin = CURRENT_USER && CURRENT_USER.role === 'مدير';
     let editBtn = '';
@@ -5922,8 +6763,7 @@
           <div class="col-8"><input type="text" id="vdNotes_${domK}" class="form-control form-control-sm" value="${escAttr(d.notes)}" placeholder="ملاحظات"></div>
         </div>
         <div class="d-flex gap-2">
-          <button type="button" class="btn btn-sm btn-success flex-grow-1" onclick="approveVoiceDraftItem('${k}', '${domK}')">✓ اعتماد وترحيل</button>
-          <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVoiceDraftItem('${k}', ${Number(d.row) || 0})"><i class="fa-solid fa-trash-can"></i></button>
+          ${(d.isOfflinePending || Number(d.row) < 0) ? '<span class="badge bg-warning text-dark py-2 w-100"><i class="fa-solid fa-cloud-arrow-up me-1"></i> محفوظة أوفلاين — تُحلَّل تلقائياً عند عودة الإنترنت</span>' : `<button type="button" class="btn btn-sm btn-success flex-grow-1" onclick="approveVoiceDraftItem('${k}', '${domK}')">✓ اعتماد وترحيل</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVoiceDraftItem('${k}', ${Number(d.row) || 0})"><i class="fa-solid fa-trash-can"></i></button>`}
         </div>
       </div></div>`;
     }).join('');
@@ -6724,6 +7564,7 @@
     if (status === 'معتمد') return '<span class="badge bg-success">معتمد ✓</span>';
     if (status === 'بانتظار موافقة تعديل') return '<span class="badge bg-warning text-dark">⏳ بانتظار موافقة تعديل</span>';
     if (status === 'بانتظار موافقة حذف') return '<span class="badge bg-warning text-dark">⏳ بانتظار موافقة حذف</span>';
+    if (status === 'بانتظار المزامنة (أوفلاين)') return '<span class="badge bg-warning text-dark"><i class="fa-solid fa-cloud-arrow-up"></i> أوفلاين</span>';
     if (status === 'محذوف') return '<span class="badge bg-secondary">محذوف</span>';
     return `<span class="badge bg-light text-dark border">${status || '—'}</span>`;
   }
@@ -6797,7 +7638,7 @@
           const curC = fl.currency || 'ل.س';
           const isPending = fl.status === 'بانتظار موافقة تعديل' || fl.status === 'بانتظار موافقة حذف';
           const isDeleted = fl.status === 'محذوف';
-          const canReq = !isPending && !isDeleted;
+          const canReq = !isPending && !isDeleted && Number(fl.row) > 0 && !fl.isOfflinePending;
           const borderCol = isPending ? 'var(--gold)' : (isDeleted ? '#94a3b8' : 'var(--accent)');
           let actionRow = '';
           if (canReq) {
@@ -6896,7 +7737,7 @@
 
     byId('fuelReportTableBody').innerHTML = filtered.map(fl => {
       const curC = fl.currency || 'ل.س';
-      const actCell = (isAdmin && fl.status !== 'محذوف')
+      const actCell = (Number(fl.row) < 0 || fl.isOfflinePending) ? '<span class="badge bg-warning text-dark">أوفلاين</span>' : (isAdmin && fl.status !== 'محذوف')
         ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" title="تعديل مباشر" onclick="openFuelEditModal(${fl.row}, true)"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" class="btn btn-sm btn-outline-danger" title="إلغاء مباشر" onclick="handleAdminDeleteFuel(${fl.row}, '${escAttr(fl.opNo)}')"><i class="fa-solid fa-trash-can"></i></button>`
         : '—';
       return `<tr class="${fl.status === 'محذوف' ? 'table-secondary text-muted' : ''}">
@@ -7329,7 +8170,14 @@
         bootstrap.Modal.getOrCreateInstance(byId('receiptModal')).show();
         FAMILY_PAY_ITEMS = [];
         renderFamilyItemsBox();
-        refreshData();
+        if (res.offlineQueued) {
+          const target = EDU_SEC === 'kg' ? (APP_DATA.kgPayments = APP_DATA.kgPayments || []) : (APP_DATA.stPayments = APP_DATA.stPayments || []);
+          (res.records || []).forEach(r => target.push(r));
+          (res.txs || []).forEach(t => { APP_DATA.transactions = APP_DATA.transactions || []; APP_DATA.transactions.unshift(t); });
+          rerenderActiveViews();
+        } else {
+          refreshData();
+        }
       }
     }).withFailureHandler(err => { IN_FLIGHT_SAVE = false; showLoader(false); showAlert(err.message, true); }).addFamilyPayment(TOKEN, EDU_SEC, payload);
     return false;
@@ -7375,7 +8223,7 @@
     showLoader(true);
     google.script.run.withSuccessHandler(res => {
       showLoader(false); showAlert(res.message, !res.success);
-      if (res && res.success) { byId('advanceForm').reset(); syncTodayDates(false); refreshData(); }
+      if (res && res.success) { byId('advanceForm').reset(); syncTodayDates(false); if (res.offlineQueued) rerenderActiveViews(); else refreshData(); }
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).addStaffAdvance(TOKEN, payload);
     return false;
   }
