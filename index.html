@@ -1802,6 +1802,7 @@
                   <div class="col-6 mb-2"><label class="form-label small">الاشتراك الشهري</label><input type="number" id="tmFee" class="form-control" min="0" step="any" value="0" required></div>
                   <div class="col-6 mb-2"><label class="form-label small">الحالة</label><select id="tmStatus" class="form-select"><option value="نشط">نشط</option><option value="موقوف">موقوف</option><option value="منسحب">منسحب</option></select></div>
                 </div>
+                <div class="mb-2"><label class="form-label small">تاريخ بدء المواصلات (لحساب الأشهر والأيام تلقائياً)</label><input type="date" id="tmStartDate" class="form-control"></div>
                 <div class="mb-3"><label class="form-label small">ملاحظات</label><input type="text" id="tmNotes" class="form-control"></div>
                 <div class="d-flex gap-2">
                   <button type="submit" id="tmSubmitBtn" class="btn btn-marmara w-100">حفظ الاشتراك</button>
@@ -1816,7 +1817,7 @@
               <div class="table-responsive">
                 <table id="tmTable" class="table table-sm table-hover align-middle">
                   <thead class="table-light">
-                    <tr><th>اسم الطالب</th><th>الصف</th><th>الاشتراك</th><th>حالة الدفع</th><th>تاريخ الدفع</th><th class="no-print">الإجراءات</th></tr>
+                    <tr><th>اسم الطالب</th><th>الصف</th><th>تاريخ البدء / المدة</th><th>الاشتراك</th><th>الحساب التراكمي ($)</th><th>حالة الشهر</th><th class="no-print">الإجراءات</th></tr>
                   </thead>
                   <tbody id="tmTableBody"></tbody>
                 </table>
@@ -4969,6 +4970,7 @@
 
   function resetTmForm() {
     byId('tmSubForm').reset(); byId('tmRow').value = ''; byId('tmGrade').value = '';
+    if (byId('tmStartDate')) byId('tmStartDate').value = '';
     byId('tmSearch').readOnly = false; byId('tmFormTitle').textContent = 'إضافة طالب للمواصلات الشهرية';
     byId('tmCancelBtn').classList.add('d-none');
   }
@@ -4978,6 +4980,7 @@
     const sub = (APP_DATA.transportSubs || []).find(x => x.row === row); if (!sub) return;
     byId('tmRow').value = sub.row; byId('tmSearch').value = sub.student; byId('tmSearch').readOnly = true;
     byId('tmGrade').value = sub.grade; byId('tmFee').value = sub.fee; byId('tmStatus').value = sub.status; byId('tmNotes').value = sub.notes;
+    if (byId('tmStartDate')) byId('tmStartDate').value = sub.startDate || '';
     byId('tmFormTitle').textContent = 'تعديل اشتراك المواصلات'; byId('tmCancelBtn').classList.remove('d-none');
   }
 
@@ -4999,8 +5002,56 @@
         resetTmForm(); rerenderActiveViews();
       }
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
-      .saveTransportSub(TOKEN, { row: editRow, student: studentName, grade: byId('tmGrade').value || (stRecord ? stRecord.grade : ''), fee: byId('tmFee').value, status: byId('tmStatus').value, notes: byId('tmNotes').value });
+      .saveTransportSub(TOKEN, { row: editRow, student: studentName, grade: byId('tmGrade').value || (stRecord ? stRecord.grade : ''), fee: byId('tmFee').value, status: byId('tmStatus').value, notes: byId('tmNotes').value, startDate: byId('tmStartDate') ? byId('tmStartDate').value : '' });
     return false;
+  }
+
+  function calcTransportProRata(startIso, endIso, monthlyFee) {
+    const s = String(startIso || '').trim();
+    const e = String(endIso || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e)) return null;
+    if (e <= s) return { months: 0, days: 0, decimalMonths: 0, totalDue: 0, durationText: '0 أيام' };
+    const [sy, sm, sd] = s.split('-').map(Number);
+    const [ey, em, ed] = e.split('-').map(Number);
+    let months = (ey - sy) * 12 + (em - sm);
+    let days = ed - sd;
+    if (days < 0) { months -= 1; days += 30; }
+    if (days >= 30) { months += Math.floor(days / 30); days = days % 30; }
+    if (months < 0) { months = 0; days = 0; }
+    const decimalMonths = months + (days / 30);
+    const totalDue = r2(decimalMonths * (Number(monthlyFee) || 0));
+
+    const fmtMonthsAr = (m) => m === 1 ? 'شهر' : (m === 2 ? 'شهران' : (m >= 3 && m <= 10 ? `${m} أشهر` : `${m} شهراً`));
+    const fmtDaysAr = (d) => d === 1 ? 'يوم' : (d === 2 ? 'يومان' : (d >= 3 && d <= 10 ? `${d} أيام` : `${d} يوماً`));
+    const parts = [];
+    if (months > 0) parts.push(fmtMonthsAr(months));
+    if (days > 0) parts.push(fmtDaysAr(days));
+    const durationText = parts.length ? parts.join(' و ') : '0 أيام';
+    return { months, days, decimalMonths: r2(decimalMonths), totalDue, durationText };
+  }
+
+  function quickSetTmStartDate(row, newDateVal) {
+    const sub = (APP_DATA && APP_DATA.transportSubs || []).find(x => x.row === row);
+    if (!sub) return;
+    const prevDate = sub.startDate || '';
+    if (newDateVal === prevDate) return;
+    sub.startDate = newDateVal || '';
+    renderTransportMonthly();
+    google.script.run.withSuccessHandler(res => {
+      if (res && res.success) {
+        sub.startDate = res.startDate || '';
+        saveLocalCache();
+        showAlert(res.message);
+      } else {
+        sub.startDate = prevDate;
+        renderTransportMonthly();
+        showAlert((res && res.message) || 'تعذر حفظ تاريخ البدء.', true);
+      }
+    }).withFailureHandler(err => {
+      sub.startDate = prevDate;
+      renderTransportMonthly();
+      showAlert(err.message, true);
+    }).updateTransportSubStartDate(TOKEN, row, newDateVal || '');
   }
 
   async function removeTmSub(row, name) {
@@ -5213,6 +5264,7 @@
         if (sub) {
           sub.status = 'منسحب';
           sub.withdrawMonth = (res.record && res.record.withdrawMonth) || effMonth;
+          if (res.record && res.record.endDate) sub.endDate = res.record.endDate;
           if (res.record && res.record.notes) sub.notes = res.record.notes;
         }
         rerenderActiveViews(); scheduleSilentRefresh();
@@ -5233,13 +5285,22 @@
     const waMap = {};
     (APP_DATA.stStudents || []).forEach(s => { waMap[normGrade(s.name)] = s.whatsapp || ''; });
 
+    const todayIso = (APP_DATA && APP_DATA.today) || getDamascusNowInfo().today;
     let fullPaidCount = 0, partialCount = 0, unpaidCount = 0, paidTotal = 0, unpaidTotal = 0, expectedTotal = 0;
     const enriched = (APP_DATA.transportSubs || []).map(sub => {
       const k = normGrade(sub.student);
       const feeVal = r2(sub.fee);
       const activeForMonth = isSubActiveForMonth(sub, month);
       const wm = sub.withdrawMonth || getTransportWithdrawMonthLocal(sub.student);
-      const info = (creditsMap[k] && creditsMap[k][month]) ? creditsMap[k][month] : { directAmt: 0, combinedAmt: 0, legacyAmt: 0, totalAmt: 0, date: '', source: '', coveredTuitionOnly: false, receiptNo: '' };
+      const studentCreditsObj = creditsMap[k] || {};
+      const totalPaidAll = r2(Object.values(studentCreditsObj).reduce((s, c) => s + (Number(c.totalAmt) || 0), 0));
+      const endRef = (sub.status === 'منسحب' && sub.endDate) ? sub.endDate : todayIso;
+      const proRata = sub.startDate ? calcTransportProRata(sub.startDate, endRef, feeVal) : null;
+      const cumDue = proRata ? proRata.totalDue : null;
+      const cumRem = proRata ? Math.max(0, r2(cumDue - totalPaidAll)) : null;
+      const cumExtra = proRata ? Math.max(0, r2(totalPaidAll - cumDue)) : 0;
+
+      const info = studentCreditsObj[month] ? studentCreditsObj[month] : { directAmt: 0, combinedAmt: 0, legacyAmt: 0, totalAmt: 0, date: '', source: '', coveredTuitionOnly: false, receiptNo: '' };
       const paidAmt = r2(info.totalAmt || 0);
       const remAmt = Math.max(0, r2(feeVal - paidAmt));
       let payState = 'unpaid';
@@ -5253,7 +5314,7 @@
         else if (payState === 'partial') { partialCount++; unpaidTotal = r2(unpaidTotal + remAmt); }
         else { unpaidCount++; unpaidTotal = r2(unpaidTotal + remAmt); }
       }
-      return { ...sub, activeForMonth, wm, feeVal, paidAmt, remAmt, payState, paySource: info.source, coveredTuitionOnly: !!info.coveredTuitionOnly, payDate: info.date || '—', receiptNo: info.receiptNo || '', hasDirectStPay: (Number(info.directAmt) || 0) > 0, wa: waMap[k] || '' };
+      return { ...sub, activeForMonth, wm, feeVal, paidAmt, remAmt, payState, paySource: info.source, coveredTuitionOnly: !!info.coveredTuitionOnly, payDate: info.date || '—', receiptNo: info.receiptNo || '', hasDirectStPay: (Number(info.directAmt) || 0) > 0, wa: waMap[k] || '', totalPaidAll, proRata, cumDue, cumRem, cumExtra };
     });
 
     const activeCount = fullPaidCount + partialCount + unpaidCount;
@@ -5325,8 +5386,18 @@
       const withdrawBtn = (item.status === 'نشط')
         ? `<button type="button" class="btn btn-sm btn-outline-secondary me-1" title="سحب الطالب من المواصلات اعتباراً من ${month}" onclick="withdrawTmStudent(${item.row}, '${escAttr(item.student)}')"><i class="fa-solid fa-user-minus"></i> سحب</button>` : '';
       const adminBtns = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" title="تعديل" onclick="editTmSub(${item.row})"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" class="btn btn-sm btn-outline-danger" title="حذف نهائي" onclick="removeTmSub(${item.row}, '${escAttr(item.student)}')"><i class="fa-solid fa-trash-can"></i></button>` : '';
-      return `<tr><td class="fw-bold">${escHtml(item.student)}</td><td>${escHtml(item.grade)}</td><td>${item.feeVal.toLocaleString()} $</td><td>${statusBadge}</td><td class="small">${escHtml(item.payDate)}</td><td class="text-nowrap no-print">${toggleBtn}${waBtn}${withdrawBtn}${adminBtns}</td></tr>`;
-    }).join('') || `<tr><td colspan="6" class="text-center text-muted py-4">${emptyMsgMap[filter] || emptyMsgMap.all}</td></tr>`;
+      const startCell = `<div class="no-print"><input type="date" class="form-control form-control-sm" style="min-width:132px;font-size:0.78rem;" value="${escAttr(item.startDate || '')}" onchange="quickSetTmStartDate(${item.row}, this.value)" title="حدد تاريخ بدء الطالب بالمواصلات"></div>`
+        + (item.startDate ? `<div class="small mt-1"><span class="badge bg-info text-dark">${escHtml(item.proRata ? item.proRata.durationText : '—')}</span></div>` : `<div class="text-muted" style="font-size:0.72rem;">غير محدد</div>`);
+      let cumCell = '<span class="text-muted small">حدد تاريخ البدء</span>';
+      if (item.proRata) {
+        if (item.cumRem > 0.009) {
+          cumCell = `<div class="fw-bold text-danger">عليه: ${item.cumRem.toLocaleString()} $</div><div class="text-muted" style="font-size:0.72rem;">مستحق: ${item.cumDue.toLocaleString()}$ | مدفوع: ${item.totalPaidAll.toLocaleString()}$</div>`;
+        } else {
+          cumCell = `<div class="fw-bold text-success">مسدّد ✓${item.cumExtra > 0.009 ? ` (+${item.cumExtra.toLocaleString()}$)` : ''}</div><div class="text-muted" style="font-size:0.72rem;">مستحق: ${item.cumDue.toLocaleString()}$ | مدفوع: ${item.totalPaidAll.toLocaleString()}$</div>`;
+        }
+      }
+      return `<tr><td class="fw-bold">${escHtml(item.student)}</td><td>${escHtml(item.grade)}</td><td>${startCell}</td><td>${item.feeVal.toLocaleString()} $</td><td>${cumCell}</td><td>${statusBadge}${item.payDate && item.payDate !== '—' ? `<div class="text-muted" style="font-size:0.7rem;">${escHtml(item.payDate)}</div>` : ''}</td><td class="text-nowrap no-print">${toggleBtn}${waBtn}${withdrawBtn}${adminBtns}</td></tr>`;
+    }).join('') || `<tr><td colspan="7" class="text-center text-muted py-4">${emptyMsgMap[filter] || emptyMsgMap.all}</td></tr>`;
   }
 
   function getClosingTotals(dateValue) {
