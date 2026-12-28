@@ -1540,7 +1540,7 @@
                   <div class="col-6 mb-2"><label class="form-label small">نظام المواصلات</label><select id="edTransType" class="form-select"><option value="شهري">شهري</option><option value="سنوي">سنوي</option></select></div>
                   <div class="col-6 mb-2"><label class="form-label small">قيمة المواصلات</label><input type="number" id="edTransAmt" class="form-control" min="0" step="any" value="0"></div>
                 </div>
-                <div class="mb-2"><label class="form-label small">الحالة</label><select id="edStatus" class="form-select"><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select></div>
+                <div class="mb-2"><label class="form-label small">الحالة</label><select id="edStatus" class="form-select"><option value="نشط">نشط</option><option value="موقوف">موقوف</option><option value="منسحب">منسحب</option><option value="متخرج">متخرج</option></select></div>
                 <div class="mb-3"><label class="form-label small">ملاحظات</label><input type="text" id="edNotes" class="form-control"></div>
                 <div class="d-flex gap-2">
                   <button type="submit" id="edSubmitBtn" class="btn btn-marmara w-100">حفظ</button>
@@ -1694,17 +1694,34 @@
       <div id="tab-transport-monthly" class="tab-section d-none">
         <div class="card p-3 mb-3">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <h5 class="fw-bold m-0"><i class="fa-solid fa-bus me-1" style="color:var(--accent);"></i> المواصلات الشهرية (الطلاب)</h5>
-            <div class="d-flex gap-1 no-print">
+            <h5 class="fw-bold m-0"><i class="fa-solid fa-bus me-1" style="color:var(--accent);"></i> المواصلات الشهرية الذكية (الطلاب)</h5>
+            <div class="d-flex flex-wrap gap-1 no-print">
+              <button type="button" class="btn btn-sm btn-marmara" onclick="syncTransportFromStudents()"><i class="fa-solid fa-arrows-rotate me-1"></i> مزامنة من بيانات الطلاب</button>
               <button type="button" class="btn btn-sm btn-outline-success" onclick="exportTableExcel('tmTable', 'كشف_المواصلات_الشهرية')">تصدير Excel</button>
               <button type="button" class="btn btn-sm btn-success" onclick="printCurrentSection('كشف المواصلات الشهرية')">طباعة</button>
             </div>
           </div>
           <div class="filter-bar row g-2 align-items-end no-print mb-0">
-            <div class="col-6 col-md-3"><label class="form-label small mb-1">الشهر</label><input type="month" id="tmMonth" class="form-control form-control-sm" onchange="renderTransportMonthly()"></div>
-            <div class="col-6 col-md-3"><label class="form-label small mb-1">تصنيف الكشف</label><select id="tmFilter" class="form-select form-select-sm" onchange="renderTransportMonthly()"><option value="all">جميع المشتركين</option><option value="paid">الذين دفعوا</option><option value="unpaid">الذين لم يدفعوا</option></select></div>
-            <div class="col-6 col-md-3"><label class="form-label small mb-1">الصف</label><select id="tmFGrade" class="form-select form-select-sm" onchange="renderTransportMonthly()"><option value="all">كل الصفوف</option></select></div>
-            <div class="col-6 col-md-3"><label class="form-label small mb-1">بحث سريع</label><input type="search" id="tmTableSearch" class="form-control form-control-sm" placeholder="الاسم..." oninput="dRenderTransportMonthly()"></div>
+            <div class="col-12 col-md-3">
+              <label class="form-label small mb-1">الشهر المطلوب جرده</label>
+              <div class="input-group input-group-sm">
+                <button type="button" class="btn btn-outline-secondary" title="الشهر السابق" onclick="shiftTmMonth(-1)"><i class="fa-solid fa-chevron-right"></i></button>
+                <input type="month" id="tmMonth" class="form-control form-control-sm text-center" onchange="renderTransportMonthly()">
+                <button type="button" class="btn btn-outline-secondary" title="الشهر التالي" onclick="shiftTmMonth(1)"><i class="fa-solid fa-chevron-left"></i></button>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small mb-1">تصنيف الكشف</label>
+              <select id="tmFilter" class="form-select form-select-sm" onchange="renderTransportMonthly()">
+                <option value="all">النشطون (الكل)</option>
+                <option value="unpaid">لم يدفعوا هذا الشهر</option>
+                <option value="paid">دفعوا هذا الشهر</option>
+                <option value="withdrawn">المنسحبون / الموقوفون</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2"><label class="form-label small mb-1">الصف</label><select id="tmFGrade" class="form-select form-select-sm" onchange="renderTransportMonthly()"><option value="all">كل الصفوف</option></select></div>
+            <div class="col-6 col-md-2"><label class="form-label small mb-1">بحث سريع</label><input type="search" id="tmTableSearch" class="form-control form-control-sm" placeholder="الاسم..." oninput="dRenderTransportMonthly()"></div>
+            <div class="col-6 col-md-2"><label class="form-label small mb-1">طريقة الدفع</label><select id="tmPayMethod" class="form-select form-select-sm" title="طريقة الدفع عند الضغط على تسجيل دفع"><option value="نقدي">نقدي</option><option value="شام كاش">شام كاش</option></select></div>
           </div>
         </div>
         <div class="row g-3 mb-3" id="tmKpiCards"></div>
@@ -1722,7 +1739,7 @@
                 <div class="mb-2"><label class="form-label small">الصف</label><input type="text" id="tmGrade" class="form-control" readonly placeholder="يُملأ تلقائياً عند اختيار الطالب"></div>
                 <div class="row">
                   <div class="col-6 mb-2"><label class="form-label small">الاشتراك الشهري</label><input type="number" id="tmFee" class="form-control" min="0" step="any" value="0" required></div>
-                  <div class="col-6 mb-2"><label class="form-label small">الحالة</label><select id="tmStatus" class="form-select"><option value="نشط">نشط</option><option value="موقوف">موقوف</option></select></div>
+                  <div class="col-6 mb-2"><label class="form-label small">الحالة</label><select id="tmStatus" class="form-select"><option value="نشط">نشط</option><option value="موقوف">موقوف</option><option value="منسحب">منسحب</option></select></div>
                 </div>
                 <div class="mb-3"><label class="form-label small">ملاحظات</label><input type="text" id="tmNotes" class="form-control"></div>
                 <div class="d-flex gap-2">
@@ -3047,6 +3064,7 @@
       stPayments: arrOf(d.stPayments),
       transportSubs: arrOf(d.transportSubs),
       transportPays: arrOf(d.transportPays),
+      stTransportCredits: (d.stTransportCredits && typeof d.stTransportCredits === 'object') ? d.stTransportCredits : null,
       dailyClosings: arrOf(d.dailyClosings),
       transactions: arrOf(d.transactions),
       pendingDeletes: arrOf(d.pendingDeletes),
@@ -3656,12 +3674,34 @@
 
   function r2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
 
+  function getTransportWithdrawMonthLocal(studentName) {
+    const k = normGrade(studentName);
+    const sub = arrOf(APP_DATA && APP_DATA.transportSubs).find(x => normGrade(x.student) === k && x.status === 'منسحب');
+    if (!sub) return '';
+    if (sub.withdrawMonth) return String(sub.withdrawMonth);
+    const s = String(sub.notes || '');
+    const mTag = s.match(/\[منسحب_من:(\d{4}-\d{2})\]/);
+    if (mTag) return mTag[1];
+    const mDmy = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (mDmy) return `${mDmy[3]}-${String(mDmy[2]).padStart(2, '0')}`;
+    return '';
+  }
+
+  function getLegacyTransportPaysForStudent(studentName) {
+    const k = normGrade(studentName);
+    return arrOf(APP_DATA && APP_DATA.transportPays).filter(p => p.status === 'مدفوع' && normGrade(p.student) === k);
+  }
+
   function calcStudentBalance(st, period, sec = EDU_SEC) {
     const pays = getStudentPaysFast(st.name, sec);
     const rawTuition = r2(st.tuitionAmount);
     const discount = r2(st.discountAmount);
     const tuitionDue = r2(Math.max(0, rawTuition - discount));
-    const transDue = st.transport === 'يوجد مواصلات' ? r2(st.transportAmount) : 0;
+    let transDue = st.transport === 'يوجد مواصلات' ? r2(st.transportAmount) : 0;
+    if (sec === 'st' && st.status === 'نشط' && st.transport === 'يوجد مواصلات' && st.transportType === 'شهري' && period) {
+      const wm = getTransportWithdrawMonthLocal(st.name);
+      if (wm && period >= wm) transDue = 0;
+    }
     let tuitionPaid = 0, transPaid = 0, combinedPaid = 0;
 
     pays.forEach(p => {
@@ -3675,6 +3715,12 @@
         if (!isMonthly || p.period === period) combinedPaid += amt;
       }
     });
+
+    if (sec === 'st' && st.transport === 'يوجد مواصلات') {
+      getLegacyTransportPaysForStudent(st.name).forEach(lp => {
+        if (st.transportType !== 'شهري' || lp.month === period) transPaid += (Number(lp.amount) || 0);
+      });
+    }
 
     let remTuition = Math.max(0, r2(tuitionDue - tuitionPaid));
     let remTrans = Math.max(0, r2(transDue - transPaid));
@@ -3699,7 +3745,11 @@
     if (!st) return;
     const period = APP_DATA.currentMonth || '';
     const bal = calcStudentBalance(st, period, sec);
-    const pays = getEduPays(sec).filter(p => p.student === st.name);
+    const basePays = getEduPays(sec).filter(p => normGrade(p.student) === normGrade(st.name));
+    const legTrPays = (sec === 'st')
+      ? getLegacyTransportPaysForStudent(st.name).map(lp => ({ date: lp.date, payType: 'مواصلات (سجل قديم)', period: lp.month, amount: Number(lp.amount) || 0, method: 'نقدي', notes: 'ورقة دفعات المواصلات الشهرية' }))
+      : [];
+    const pays = [...basePays, ...legTrPays];
     const totalAllPaid = pays.reduce((s, p) => s + (Number(p.amount) || 0), 0);
 
     byId('studentStatementBody').innerHTML = `
@@ -3919,6 +3969,12 @@
             const idx = arr.findIndex(x => x.row === res.record.row);
             if (idx >= 0) arr[idx] = res.record; else arr.push(res.record);
           }
+          if (res.transportSubRecord && EDU_SEC === 'st') {
+            APP_DATA.transportSubs = APP_DATA.transportSubs || [];
+            const tIdx = APP_DATA.transportSubs.findIndex(x => x.row === res.transportSubRecord.row);
+            if (tIdx >= 0) APP_DATA.transportSubs[tIdx] = res.transportSubRecord;
+            else APP_DATA.transportSubs.push(res.transportSubRecord);
+          }
           resetEduForm(); rerenderActiveViews();
           if (res.cascaded > 0) refreshData(true);
         }
@@ -4056,9 +4112,10 @@
   function filterTmAc() {
     const q = byId('tmSearch').value.trim().toLowerCase(), listEl = byId('tmAcList');
     if (q.length < 2) { listEl.classList.add('d-none'); return; }
-    const matches = (APP_DATA.stStudents || []).filter(s => s.status === 'نشط' && s.name.toLowerCase().includes(q)).slice(0, 12);
+    const qNorm = normGrade(q);
+    const matches = (APP_DATA.stStudents || []).filter(s => s.status === 'نشط' && normGrade(s.name).includes(qNorm)).slice(0, 12);
     if (!matches.length) { listEl.classList.add('d-none'); return; }
-    listEl.innerHTML = matches.map(s => `<div class="ac-item" onclick="selectTmStudent(${s.row})"><strong>${s.name}</strong> <small class="text-muted">(${s.grade})</small></div>`).join('');
+    listEl.innerHTML = matches.map(s => `<div class="ac-item" onclick="selectTmStudent(${s.row})"><strong>${escHtml(s.name)}</strong> <small class="text-muted">(${escHtml(s.grade)})</small></div>`).join('');
     listEl.classList.remove('d-none');
   }
 
@@ -4086,7 +4143,7 @@
   function submitTransportSub(e) {
     if (e) e.preventDefault();
     const studentName = byId('tmSearch').value.trim();
-    const stRecord = (APP_DATA.stStudents || []).find(s => s.name === studentName);
+    const stRecord = (APP_DATA.stStudents || []).find(s => normGrade(s.name) === normGrade(studentName));
     const editRow = byId('tmRow').value;
     if (!editRow && !stRecord) return showAlert('يرجى اختيار طالب مسجل مسبقاً من قائمة البحث السريع.', true);
     showLoader(true);
@@ -4115,64 +4172,320 @@
     }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).deleteTransportSub(TOKEN, row);
   }
 
-  function toggleTmPayment(studentName, fee, markPaid) {
-    const month = byId('tmMonth').value;
+  function buildTransportCreditsMapLocal() {
+    if (userHasPerm('students')) {
+      const stByNorm = {};
+      arrOf(APP_DATA && APP_DATA.stStudents).forEach(s => { const k = normGrade(s.name); if (k && !stByNorm[k]) stByNorm[k] = s; });
+      const paysByNorm = {};
+      arrOf(APP_DATA && APP_DATA.stPayments).forEach(p => {
+        if (p.voided) return;
+        const k = normGrade(p.student);
+        if (!k) return;
+        if (!paysByNorm[k]) paysByNorm[k] = [];
+        paysByNorm[k].push(p);
+      });
+      const legacyByNorm = {};
+      arrOf(APP_DATA && APP_DATA.transportPays).forEach(lp => {
+        if (String(lp.status || '').trim() !== 'مدفوع') return;
+        const k = normGrade(lp.student);
+        if (!k) return;
+        if (!legacyByNorm[k]) legacyByNorm[k] = [];
+        legacyByNorm[k].push(lp);
+      });
+
+      const credits = {};
+      const allKeys = new Set([...Object.keys(paysByNorm), ...Object.keys(legacyByNorm)]);
+      allKeys.forEach(k => {
+        const st = stByNorm[k] || null;
+        const pays = paysByNorm[k] || [];
+        const legPays = legacyByNorm[k] || [];
+        credits[k] = {};
+        const ensure = (m) => {
+          if (!credits[k][m]) credits[k][m] = { directAmt: 0, combinedAmt: 0, legacyAmt: 0, totalAmt: 0, date: '', source: '', coveredTuitionOnly: false, receiptNo: '', payRow: 0, legRow: 0 };
+          return credits[k][m];
+        };
+        legPays.forEach(lp => {
+          const m = String(lp.month || '').slice(0, 7); if (!m) return;
+          const c = ensure(m);
+          c.legacyAmt = r2(c.legacyAmt + (Number(lp.amount) || 0));
+          if (!c.date && lp.date) c.date = lp.date;
+          if (!c.legRow) c.legRow = lp.row || 0;
+        });
+        pays.filter(p => p.payType === 'مواصلات').forEach(p => {
+          const m = String(p.period || '').slice(0, 7); if (!m) return;
+          const c = ensure(m);
+          c.directAmt = r2(c.directAmt + (Number(p.amount) || 0));
+          if (p.date) c.date = p.date;
+          if (p.receiptNo) c.receiptNo = p.receiptNo;
+          if (p.row) c.payRow = p.row;
+        });
+        const combined = pays.filter(p => p.payType === 'قسط ومواصلات').slice().sort((a, b) => String(a.isoDate || '').localeCompare(String(b.isoDate || '')));
+        if (combined.length > 0 && st) {
+          const netT = Math.max(0, r2((Number(st.tuitionAmount) || 0) - (Number(st.discountAmount) || 0)));
+          if (st.tuitionType !== 'شهري') {
+            const annPaid = pays.filter(p => p.payType === 'قسط دراسي').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+            let remT = Math.max(0, r2(netT - annPaid));
+            combined.forEach(p => {
+              const m = String(p.period || '').slice(0, 7); if (!m) return;
+              const amt = Number(p.amount) || 0;
+              const toT = Math.min(remT, amt);
+              remT = Math.max(0, r2(remT - toT));
+              const over = Math.max(0, r2(amt - toT));
+              const c = ensure(m);
+              if (over > 0) {
+                c.combinedAmt = r2(c.combinedAmt + over);
+                if (p.date && !c.date) c.date = p.date;
+                if (p.receiptNo && !c.receiptNo) c.receiptNo = p.receiptNo;
+                if (p.row && !c.payRow) c.payRow = p.row;
+              } else if (toT > 0 && c.directAmt === 0 && c.legacyAmt === 0 && c.combinedAmt === 0) {
+                c.coveredTuitionOnly = true;
+              }
+            });
+          } else {
+            const mSet = new Set(combined.map(p => String(p.period || '').slice(0, 7)).filter(Boolean));
+            mSet.forEach(m => {
+              const mPaid = pays.filter(p => p.payType === 'قسط دراسي' && String(p.period || '').slice(0, 7) === m).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+              let remT = Math.max(0, r2(netT - mPaid));
+              combined.filter(p => String(p.period || '').slice(0, 7) === m).forEach(p => {
+                const amt = Number(p.amount) || 0;
+                const toT = Math.min(remT, amt);
+                remT = Math.max(0, r2(remT - toT));
+                const over = Math.max(0, r2(amt - toT));
+                const c = ensure(m);
+                if (over > 0) {
+                  c.combinedAmt = r2(c.combinedAmt + over);
+                  if (p.date && !c.date) c.date = p.date;
+                  if (p.receiptNo && !c.receiptNo) c.receiptNo = p.receiptNo;
+                  if (p.row && !c.payRow) c.payRow = p.row;
+                } else if (toT > 0 && c.directAmt === 0 && c.legacyAmt === 0 && c.combinedAmt === 0) {
+                  c.coveredTuitionOnly = true;
+                }
+              });
+            });
+          }
+        }
+        Object.keys(credits[k]).forEach(m => {
+          const c = credits[k][m];
+          c.totalAmt = r2(c.legacyAmt + c.directAmt + c.combinedAmt);
+          c.source = (c.legacyAmt > 0 && (c.directAmt + c.combinedAmt) > 0) ? 'both' : (c.legacyAmt > 0 ? 'transport' : ((c.directAmt + c.combinedAmt) > 0 ? 'stpay' : ''));
+        });
+      });
+      return credits;
+    }
+    return (APP_DATA && APP_DATA.stTransportCredits && typeof APP_DATA.stTransportCredits === 'object') ? APP_DATA.stTransportCredits : {};
+  }
+
+  function isSubActiveForMonth(sub, month) {
+    if (!sub) return false;
+    if (sub.status === 'نشط') return true;
+    if (sub.status === 'منسحب') {
+      const wm = sub.withdrawMonth || getTransportWithdrawMonthLocal(sub.student);
+      if (wm && month && month < wm) return true;
+      return false;
+    }
+    return false;
+  }
+
+  function toggleTmPayment(studentName, amountToPay, markPaid, source = '', receiptNo = '') {
+    const month = byId('tmMonth').value || (APP_DATA && APP_DATA.currentMonth) || getDamascusNowInfo().month;
     if (!month) return showAlert('يرجى اختيار الشهر أولاً.', true);
+    const method = (byId('tmPayMethod') && byId('tmPayMethod').value) || 'نقدي';
+    const normNm = normGrade(studentName);
+
+    const doSend = () => {
+      showLoader(true);
+      google.script.run.withSuccessHandler(res => {
+        showLoader(false); showAlert(res.message, !res.success);
+        if (res && res.success) {
+          if (markPaid) {
+            if (res.source === 'stpay' && res.record) {
+              if (userHasPerm('students')) {
+                APP_DATA.stPayments = APP_DATA.stPayments || [];
+                APP_DATA.stPayments.push(res.record);
+              } else {
+                APP_DATA.stTransportCredits = APP_DATA.stTransportCredits || {};
+                APP_DATA.stTransportCredits[normNm] = APP_DATA.stTransportCredits[normNm] || {};
+                const prev = APP_DATA.stTransportCredits[normNm][month] || { directAmt: 0, combinedAmt: 0, legacyAmt: 0, totalAmt: 0 };
+                const newDir = r2((Number(prev.directAmt) || 0) + (Number(res.record.amount) || 0));
+                const newTot = r2((Number(prev.legacyAmt) || 0) + newDir + (Number(prev.combinedAmt) || 0));
+                APP_DATA.stTransportCredits[normNm][month] = { ...prev, directAmt: newDir, totalAmt: newTot, date: res.record.date, receiptNo: res.record.receiptNo, payRow: res.record.row, source: prev.legacyAmt > 0 ? 'both' : 'stpay' };
+              }
+              if (res.tx && (userHasPerm('students') || CURRENT_USER.role === 'مدير')) {
+                APP_DATA.transactions = APP_DATA.transactions || [];
+                APP_DATA.transactions.unshift(res.tx);
+              }
+            } else if (res.record) {
+              APP_DATA.transportPays = (APP_DATA.transportPays || []).filter(p => !(p.month === month && normGrade(p.student) === normNm));
+              APP_DATA.transportPays.push(res.record);
+            }
+          } else {
+            if (res.source === 'stpay') {
+              APP_DATA.stPayments = (APP_DATA.stPayments || []).filter(p => p.row !== res.voidedRow);
+              const tx = (APP_DATA.transactions || []).find(t => t.sheetName === 'قبض الطلاب' && t.row === res.voidedRow);
+              if (tx) { tx.voided = true; tx.txKind = 'ملغى'; tx.amount = 0; if (!String(tx.summary || '').startsWith('[ملغى]')) tx.summary = '[ملغى] ' + tx.summary; }
+            } else {
+              APP_DATA.transportPays = (APP_DATA.transportPays || []).filter(p => !(p.month === month && normGrade(p.student) === normNm));
+            }
+          }
+          rerenderActiveViews();
+          if (markPaid || res.source === 'stpay') scheduleSilentRefresh();
+        }
+      }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
+        .setTransportPaymentStatus(TOKEN, { month, student: studentName, paid: markPaid, amount: amountToPay, method, source, receiptNo });
+    };
+
+    if (!markPaid) {
+      uiConfirm(`تأكيد إلغاء دفع المواصلات للطالب (${studentName}) عن شهر (${month})؟\nسيُوسَم الإيصال كـ «ملغى» بأمان مع الحفاظ على سجل التدقيق.`, { title: 'إلغاء دفع مواصلات', tone: 'danger', okText: 'تأكيد الإلغاء' }).then(ok => { if (ok) doSend(); });
+      return;
+    }
+    doSend();
+  }
+
+  function shiftTmMonth(delta) {
+    const inp = byId('tmMonth');
+    if (!inp) return;
+    const cur = inp.value || (APP_DATA && APP_DATA.currentMonth) || getDamascusNowInfo().month;
+    const [y, m] = cur.split('-').map(Number);
+    if (!y || !m) return;
+    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+    inp.value = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+    renderTransportMonthly();
+  }
+
+  async function syncTransportFromStudents() {
+    if (!(await uiConfirm('مزامنة وسحب جميع الطلاب المسجلين بمواصلات (شهري) من «بيانات الطلاب» إلى قسم المواصلات الشهرية؟\nلن يتم تكرار أي طالب مضاف مسبقاً (ولن تُلمَس الدفعات الحالية).', { title: 'مزامنة المواصلات الشهرية', tone: 'primary', okText: 'مزامنة الآن' }))) return;
     showLoader(true);
     google.script.run.withSuccessHandler(res => {
       showLoader(false); showAlert(res.message, !res.success);
-      if (res.success) {
-        APP_DATA.transportPays = (APP_DATA.transportPays || []).filter(p => !(p.month === month && p.student === studentName));
-        if (res.record) APP_DATA.transportPays.push(res.record);
-        rerenderActiveViews();
+      if (res && res.success) refreshData();
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).syncTransportSubsFromStudents(TOKEN);
+  }
+
+  async function withdrawTmStudent(row, name) {
+    const effMonth = (byId('tmMonth') && byId('tmMonth').value) || (APP_DATA && APP_DATA.currentMonth) || getDamascusNowInfo().month;
+    if (!(await uiConfirm(`هل تريد سحب الطالب (${name}) من المواصلات اعتباراً من شهر (${effMonth})؟\n\n• لن يظهر في كشف النشطين أو المتأخرين بدءاً من (${effMonth}) والأشهر التالية.\n• تبقى جميع دفعاته وذمم الأشهر السابقة محفوظة بالكامل دون حذف.\n• يمكنك إعادة تفعيله لاحقاً من تبويب «المنسحبون / الموقوفون».`, { title: 'سحب طالب من المواصلات', tone: 'warning', okText: 'تأكيد السحب' }))) return;
+    showLoader(true);
+    google.script.run.withSuccessHandler(res => {
+      showLoader(false); showAlert(res.message, !res.success);
+      if (res && res.success) {
+        const sub = (APP_DATA.transportSubs || []).find(x => x.row === row);
+        if (sub) {
+          sub.status = 'منسحب';
+          sub.withdrawMonth = (res.record && res.record.withdrawMonth) || effMonth;
+          if (res.record && res.record.notes) sub.notes = res.record.notes;
+        }
+        rerenderActiveViews(); scheduleSilentRefresh();
       }
-    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); })
-      .setTransportPaymentStatus(TOKEN, { month, student: studentName, paid: markPaid, amount: fee });
+    }).withFailureHandler(err => { showLoader(false); showAlert(err.message, true); }).withdrawStudentFromTransport(TOKEN, row, effMonth);
   }
 
   function renderTransportMonthly() {
     if (!APP_DATA) return;
     const isAdmin = CURRENT_USER && CURRENT_USER.role === 'مدير';
-    const month = byId('tmMonth').value, filter = byId('tmFilter').value, fg = byId('tmFGrade').value;
-    const q = byId('tmTableSearch').value.trim().toLowerCase();
+    const month = byId('tmMonth').value || (APP_DATA.currentMonth || getDamascusNowInfo().month);
+    if (!byId('tmMonth').value) byId('tmMonth').value = month;
+    const filter = byId('tmFilter').value, fg = byId('tmFGrade').value;
+    const qNorm = normGrade(byId('tmTableSearch').value.trim());
     byId('tmMonthBadge').textContent = month ? ('شهر: ' + month) : '';
 
-    const payMap = {};
-    (APP_DATA.transportPays || []).filter(p => p.month === month && p.status === 'مدفوع').forEach(p => payMap[p.student] = p);
+    const creditsMap = buildTransportCreditsMapLocal();
     const waMap = {};
-    (APP_DATA.stStudents || []).forEach(s => waMap[s.name] = s.whatsapp || '');
+    (APP_DATA.stStudents || []).forEach(s => { waMap[normGrade(s.name)] = s.whatsapp || ''; });
 
-    let paidCount = 0, unpaidCount = 0, paidTotal = 0;
+    let fullPaidCount = 0, partialCount = 0, unpaidCount = 0, paidTotal = 0, unpaidTotal = 0, expectedTotal = 0;
     const enriched = (APP_DATA.transportSubs || []).map(sub => {
-      const pay = payMap[sub.student] || null, isPaid = !!pay;
-      if (sub.status === 'نشط') {
-        if (isPaid) { paidCount++; paidTotal += (Number(pay.amount) || Number(sub.fee) || 0); } else unpaidCount++;
+      const k = normGrade(sub.student);
+      const feeVal = r2(sub.fee);
+      const activeForMonth = isSubActiveForMonth(sub, month);
+      const wm = sub.withdrawMonth || getTransportWithdrawMonthLocal(sub.student);
+      const info = (creditsMap[k] && creditsMap[k][month]) ? creditsMap[k][month] : { directAmt: 0, combinedAmt: 0, legacyAmt: 0, totalAmt: 0, date: '', source: '', coveredTuitionOnly: false, receiptNo: '' };
+      const paidAmt = r2(info.totalAmt || 0);
+      const remAmt = Math.max(0, r2(feeVal - paidAmt));
+      let payState = 'unpaid';
+      if (paidAmt > 0 && remAmt <= 0.009) payState = 'paid';
+      else if (paidAmt > 0 && remAmt > 0.009) payState = 'partial';
+
+      if (activeForMonth) {
+        expectedTotal = r2(expectedTotal + feeVal);
+        paidTotal = r2(paidTotal + Math.min(feeVal > 0 ? feeVal : paidAmt, paidAmt));
+        if (payState === 'paid') fullPaidCount++;
+        else if (payState === 'partial') { partialCount++; unpaidTotal = r2(unpaidTotal + remAmt); }
+        else { unpaidCount++; unpaidTotal = r2(unpaidTotal + remAmt); }
       }
-      return { ...sub, isPaid, payDate: pay ? pay.date : '—', wa: waMap[sub.student] || '' };
+      return { ...sub, activeForMonth, wm, feeVal, paidAmt, remAmt, payState, paySource: info.source, coveredTuitionOnly: !!info.coveredTuitionOnly, payDate: info.date || '—', receiptNo: info.receiptNo || '', hasDirectStPay: (Number(info.directAmt) || 0) > 0, wa: waMap[k] || '' };
     });
 
-    byId('tmKpiCards').innerHTML = `
-      <div class="col-4"><div class="card p-3 kpi-card"><small>المشتركون النشطون</small><h4 class="fw-bold m-0">${paidCount + unpaidCount}</h4></div></div>
-      <div class="col-4"><div class="card p-3 kpi-card"><small>دفعوا (${month || '—'})</small><h4 class="fw-bold text-success m-0">${paidCount} <small class="fs-6 text-muted">(${paidTotal.toLocaleString()})</small></h4></div></div>
-      <div class="col-4"><div class="card p-3 kpi-card"><small>لم يدفعوا (${month || '—'})</small><h4 class="fw-bold text-danger m-0">${unpaidCount}</h4></div></div>`;
+    const activeCount = fullPaidCount + partialCount + unpaidCount;
+    const pct = expectedTotal > 0 ? Math.min(100, Math.round((paidTotal / expectedTotal) * 100)) : 0;
+    const stillUnpaidCount = partialCount + unpaidCount;
 
-    const filtered = enriched.filter(item =>
-      (filter === 'all' || (filter === 'paid' && item.isPaid) || (filter === 'unpaid' && !item.isPaid && item.status === 'نشط')) &&
-      (fg === 'all' || sameGrade(item.grade, fg)) &&
-      (!q || item.student.toLowerCase().includes(q))
-    );
+    byId('tmKpiCards').innerHTML = `
+      <div class="col-6 col-md-3"><div class="card p-3 kpi-card h-100"><small>المشتركون النشطون (${month})</small><h4 class="fw-bold m-0">${activeCount} <small class="fs-6 text-muted">(${expectedTotal.toLocaleString()}$)</small></h4></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3 kpi-card h-100"><small>المحصّل الفعلي (${month})</small><h4 class="fw-bold text-success m-0">${paidTotal.toLocaleString()}$ <small class="fs-6 text-muted">(${fullPaidCount} كامل${partialCount ? ' + ' + partialCount + ' جزئي' : ''})</small></h4></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3 kpi-accent h-100"><small>متبقي لم يُسدَّد (${month})</small><h4 class="fw-bold text-danger m-0">${stillUnpaidCount} <small class="fs-6 text-muted">(${unpaidTotal.toLocaleString()}$)</small></h4></div></div>
+      <div class="col-6 col-md-3"><div class="card p-3 kpi-card h-100"><small>نسبة التحصيل المالية</small><h4 class="fw-bold m-0" style="color:var(--accent-dark);">${pct}%</h4><div class="marmara-progress"><div style="width:${pct}%;"></div></div></div></div>`;
+
+    const filtered = enriched.filter(item => {
+      if (filter === 'withdrawn') {
+        if (item.activeForMonth) return false;
+      } else {
+        if (!item.activeForMonth) return false;
+        if (filter === 'paid' && item.payState !== 'paid') return false;
+        if (filter === 'unpaid' && item.payState === 'paid') return false;
+      }
+      if (fg !== 'all' && !sameGrade(item.grade, fg)) return false;
+      if (qNorm && !normGrade(item.student).includes(qNorm)) return false;
+      return true;
+    });
+
+    const emptyMsgMap = {
+      withdrawn: 'لا يوجد طلاب منسحبون أو موقوفون عن هذا الشهر.',
+      paid: 'لا يوجد طلاب مسدّدون بالكامل لهذا الشهر حتى الآن.',
+      unpaid: 'ممتاز! جميع المشتركين النشطين سددوا رسوم هذا الشهر بالكامل.',
+      all: 'لا يوجد طلاب مشتركين في هذا التصنيف — اضغط «مزامنة من بيانات الطلاب» لسحب المشتركين تلقائياً.'
+    };
 
     byId('tmTableBody').innerHTML = filtered.map(item => {
-      const statusBadge = item.status !== 'نشط' ? '<span class="badge bg-secondary">موقوف</span>' : (item.isPaid ? '<span class="badge bg-success">دفع ✓</span>' : '<span class="badge bg-danger">لم يدفع</span>');
-      const toggleBtn = item.status !== 'نشط' ? '' : (item.isPaid
-        ? (isAdmin ? `<button type="button" class="btn btn-sm btn-outline-warning me-1" onclick="toggleTmPayment('${escAttr(item.student)}', ${Number(item.fee) || 0}, false)">إلغاء دفع</button>` : '')
-        : `<button type="button" class="btn btn-sm btn-success me-1" onclick="toggleTmPayment('${escAttr(item.student)}', ${Number(item.fee) || 0}, true)">تسجيل دفع</button>`);
+      let statusBadge = '';
+      if (!item.activeForMonth) {
+        statusBadge = `<span class="badge bg-secondary">${escHtml(item.status || 'منسحب')}${item.wm ? ' (' + escHtml(item.wm) + ')' : ''}</span>`;
+      } else {
+        const withdrewLaterHint = (item.status === 'منسحب' && item.wm && month < item.wm) ? `<div class="text-muted" style="font-size:0.7rem;">انسحب لاحقاً (${escHtml(item.wm)})</div>` : '';
+        if (item.payState === 'paid') {
+          const lbl = item.paySource === 'transport' ? 'دفع ✓ (سجل قديم)' : (item.paySource === 'both' ? 'دفع كامل ✓' : 'دفع عبر القبض ✓');
+          statusBadge = `<span class="badge bg-success">${lbl}</span>${withdrewLaterHint}`;
+        } else if (item.payState === 'partial') {
+          statusBadge = `<span class="badge bg-warning text-dark">جزئي: ${item.paidAmt.toLocaleString()} / ${item.feeVal.toLocaleString()}$</span><div class="text-danger fw-bold" style="font-size:0.72rem;">متبقي: ${item.remAmt.toLocaleString()}$</div>${withdrewLaterHint}`;
+        } else {
+          const combHint = item.coveredTuitionOnly ? `<div class="text-info" style="font-size:0.7rem;">دفعة «قسط ومواصلات» غطّت القسط فقط</div>` : '';
+          statusBadge = `<span class="badge bg-danger">لم يدفع</span>${combHint}${withdrewLaterHint}`;
+        }
+      }
+
+      let toggleBtn = '';
+      if (item.activeForMonth) {
+        if (item.payState === 'paid') {
+          if (isAdmin) {
+            if (item.paySource === 'transport') {
+              toggleBtn = `<button type="button" class="btn btn-sm btn-outline-warning me-1" onclick="toggleTmPayment('${escAttr(item.student)}', 0, false, 'transport')">إلغاء دفع</button>`;
+            } else if (item.hasDirectStPay) {
+              toggleBtn = `<button type="button" class="btn btn-sm btn-outline-warning me-1" onclick="toggleTmPayment('${escAttr(item.student)}', 0, false, 'stpay', '${escAttr(item.receiptNo)}')">إلغاء إيصال</button>`;
+            }
+          }
+        } else {
+          const btnLbl = item.payState === 'partial' ? `دفع المتبقي (${item.remAmt}$)` : 'تسجيل دفع';
+          toggleBtn = `<button type="button" class="btn btn-sm btn-success me-1" onclick="toggleTmPayment('${escAttr(item.student)}', ${item.remAmt > 0 ? item.remAmt : item.feeVal}, true)">${btnLbl}</button>`;
+        }
+      }
       const cleanPhone = String(item.wa || '').replace(/[^0-9]/g, '').replace(/^00/, '');
-      const waBtn = (!item.isPaid && item.status === 'نشط' && cleanPhone)
-        ? `<a href="https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent('السلام عليكم، تذكير برسوم المواصلات للطالب (' + item.student + ') عن شهر ' + month + ' بقيمة: ' + item.fee + '. مؤسسة مرمرة التعليمية.')}" target="_blank" class="btn btn-sm btn-outline-success me-1">واتساب</a>` : '';
-      const adminBtns = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="editTmSub(${item.row})">تعديل</button><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeTmSub(${item.row}, '${escAttr(item.student)}')">إلغاء</button>` : '';
-      return `<tr><td class="fw-bold">${item.student}</td><td>${item.grade}</td><td>${(Number(item.fee) || 0).toLocaleString()}</td><td>${statusBadge}</td><td class="small">${item.payDate}</td><td class="text-nowrap no-print">${toggleBtn}${waBtn}${adminBtns}</td></tr>`;
-    }).join('') || '<tr><td colspan="6" class="text-center text-muted">لا يوجد طلاب في هذا التصنيف</td></tr>';
+      const remTxt = item.remAmt > 0 ? item.remAmt : item.feeVal;
+      const waBtn = (item.payState !== 'paid' && item.activeForMonth && cleanPhone)
+        ? `<a href="https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodeURIComponent('السلام عليكم، تذكير برسوم المواصلات المتبقية للطالب (' + item.student + ') عن شهر ' + month + ' بقيمة: ' + remTxt + '$. مؤسسة مرمرة التعليمية.')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success me-1" title="تذكير واتساب"><i class="fa-brands fa-whatsapp"></i></a>` : '';
+      const withdrawBtn = (item.status === 'نشط')
+        ? `<button type="button" class="btn btn-sm btn-outline-secondary me-1" title="سحب الطالب من المواصلات اعتباراً من ${month}" onclick="withdrawTmStudent(${item.row}, '${escAttr(item.student)}')"><i class="fa-solid fa-user-minus"></i> سحب</button>` : '';
+      const adminBtns = isAdmin ? `<button type="button" class="btn btn-sm btn-outline-primary me-1" title="تعديل" onclick="editTmSub(${item.row})"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" class="btn btn-sm btn-outline-danger" title="حذف نهائي" onclick="removeTmSub(${item.row}, '${escAttr(item.student)}')"><i class="fa-solid fa-trash-can"></i></button>` : '';
+      return `<tr><td class="fw-bold">${escHtml(item.student)}</td><td>${escHtml(item.grade)}</td><td>${item.feeVal.toLocaleString()} $</td><td>${statusBadge}</td><td class="small">${escHtml(item.payDate)}</td><td class="text-nowrap no-print">${toggleBtn}${waBtn}${withdrawBtn}${adminBtns}</td></tr>`;
+    }).join('') || `<tr><td colspan="6" class="text-center text-muted py-4">${emptyMsgMap[filter] || emptyMsgMap.all}</td></tr>`;
   }
 
   function getClosingTotals(dateValue) {
@@ -4553,9 +4866,13 @@
       if (canKg) alertCards.push(`<div class="card p-3 kpi-accent h-100"><small class="text-muted">متخلفو الروضة (${curMonth})</small><h5 class="fw-bold text-danger m-0">${unpaidKgCount} طفل</h5></div>`);
       if (canSt) alertCards.push(`<div class="card p-3 kpi-accent h-100"><small class="text-muted">متخلفو الطلاب (${curMonth})</small><h5 class="fw-bold text-danger m-0">${unpaidStCount} طالب</h5></div>`);
       if (canTr && !canKg && !canSt) {
-        const activeTrSubs = arrOf(APP_DATA.transportSubs).filter(s => s.status === 'نشط');
-        const paidTrMonthSet = new Set(paidTransPays.filter(p => p.month === curMonth).map(p => p.student));
-        const unpaidTrMonth = activeTrSubs.filter(s => !paidTrMonthSet.has(s.student)).length;
+        const crMapD = buildTransportCreditsMapLocal();
+        const activeTrSubs = arrOf(APP_DATA.transportSubs).filter(s => isSubActiveForMonth(s, curMonth));
+        const unpaidTrMonth = activeTrSubs.filter(s => {
+          const info = (crMapD[normGrade(s.student)] && crMapD[normGrade(s.student)][curMonth]) ? crMapD[normGrade(s.student)][curMonth] : null;
+          const paidA = info ? (Number(info.totalAmt) || 0) : 0;
+          return paidA < (Number(s.fee) || 0) - 0.009;
+        }).length;
         alertCards.push(`<div class="card p-3 kpi-accent h-100"><small class="text-muted">لم يدفعوا المواصلات (${curMonth})</small><h5 class="fw-bold text-danger m-0">${unpaidTrMonth} طالب</h5></div>`);
       }
 
@@ -4601,10 +4918,16 @@
         }
       }
       if (canTr && !isAdmin) {
-        const activeTrSubs = arrOf(APP_DATA.transportSubs).filter(s => s.status === 'نشط');
-        const trMonthTotal = paidTransPays.filter(p => p.month === curMonth).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const crMapK = buildTransportCreditsMapLocal();
+        const activeTrSubs = arrOf(APP_DATA.transportSubs).filter(s => isSubActiveForMonth(s, curMonth));
+        const trMonthTotal = r2(activeTrSubs.reduce((sum, s) => {
+          const info = (crMapK[normGrade(s.student)] && crMapK[normGrade(s.student)][curMonth]) ? crMapK[normGrade(s.student)][curMonth] : null;
+          const paidA = info ? (Number(info.totalAmt) || 0) : 0;
+          const feeV = Number(s.fee) || 0;
+          return sum + (feeV > 0 ? Math.min(feeV, paidA) : paidA);
+        }, 0));
         kpiCards.push({ label: 'مشتركو المواصلات النشطون', val: activeTrSubs.length, cls: '' });
-        kpiCards.push({ label: 'تحصيل المواصلات (' + curMonth + ')', val: trMonthTotal.toLocaleString(), cls: 'text-success' });
+        kpiCards.push({ label: 'تحصيل المواصلات (' + curMonth + ')', val: trMonthTotal.toLocaleString() + ' $', cls: 'text-success' });
       }
       if (canVoice && !isAdmin && kpiCards.length === 0 && !showExpOnlyBox) {
         kpiCards.push({ label: 'مسودات صوتية بانتظار المراجعة', val: arrOf(APP_DATA.voiceDrafts).length, cls: 'text-primary' });
@@ -6257,7 +6580,11 @@
       return;
     }
     const sec = p.kind === 'kg' ? 'kg' : 'st', st = p.raw, bal = calcStudentBalance(st, APP_DATA.currentMonth || '', sec);
-    const pays = getEduPays(sec).filter(x => x.student === st.name && urDateMatches(x.isoDate));
+    const baseUrPays = getEduPays(sec).filter(x => normGrade(x.student) === normGrade(st.name) && urDateMatches(x.isoDate));
+    const legUrTr = (sec === 'st')
+      ? getLegacyTransportPaysForStudent(st.name).filter(lp => urDateMatches(lp.isoDate)).map(lp => ({ date: lp.date, payType: 'مواصلات (سجل قديم)', period: lp.month, amount: Number(lp.amount) || 0, method: 'نقدي', notes: 'ورقة دفعات المواصلات الشهرية' }))
+      : [];
+    const pays = [...baseUrPays, ...legUrTr];
     const paidSum = pays.reduce((s, x) => s + (Number(x.amount) || 0), 0);
     area.classList.remove('d-none');
     area.innerHTML = `<div class="text-center border-bottom pb-2 mb-3"><h4 class="fw-bold m-0" style="color:var(--primary)">مؤسسة مرمرة التعليمية</h4><div class="small text-muted">كشف حساب مالي — <strong>${st.name}</strong> (${st.grade})</div></div>
